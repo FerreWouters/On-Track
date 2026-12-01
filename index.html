@@ -1,0 +1,1462 @@
+<!doctype html><html><head><meta charset="utf-8"><title>On Track</title><meta name="description" content="See at a glance whether you're keeping up with each course: weekly checks, chapters and notes."><meta name="theme-color" content="#6B1F9E"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="On Track"><meta name="mobile-web-app-capable" content="yes"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --page:#F3F5F9; --surface:#FFFFFF; --rail:#F8F9FB; --line:#DADCE0; --line-2:#ECEEF1; --hover:#F1F3F4;
+  --ink:#202124; --ink-2:#3C4043; --ink-3:#5F6368; --ink-4:#80868B;
+  --primary:#1A73E8; --primary-soft:#E8F0FE; --on-primary:#FFFFFF;
+  --brand:#6B1F9E; --on-brand:#FFFFFF;
+  --ok:#137333; --ok-soft:#E6F4EA; --warn:#A95300; --warn-soft:#FEF3DC; --bad:#C5221F; --bad-soft:#FCE8E6;
+  --rule:#E4E9F2; --margin:#F4C7C3; --toast:#323232; --on-toast:#FFFFFF;
+  --f-ui:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#131416; --surface:#1E1F22; --rail:#191A1C; --line:#3C4043; --line-2:#2C2E31; --hover:#2A2B2E;
+    --ink:#E8EAED; --ink-2:#C4C7CA; --ink-3:#9AA0A6; --ink-4:#80868B;
+    --primary:#8AB4F8; --primary-soft:#1E2F4D; --on-primary:#0B1F3F;
+    --brand:#3A1F55; --on-brand:#F1E6FA;
+    --ok:#81C995; --ok-soft:#18321F; --warn:#F2B64F; --warn-soft:#382A12; --bad:#F28B82; --bad-soft:#40211F;
+    --rule:#2A2E36; --margin:#5A2F2C; --toast:#E8EAED; --on-toast:#202124;
+  }
+  :root:not([data-theme="light"]) [data-col]{--c:var(--c-d)}
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#131416; --surface:#1E1F22; --rail:#191A1C; --line:#3C4043; --line-2:#2C2E31; --hover:#2A2B2E;
+  --ink:#E8EAED; --ink-2:#C4C7CA; --ink-3:#9AA0A6; --ink-4:#80868B;
+  --primary:#8AB4F8; --primary-soft:#1E2F4D; --on-primary:#0B1F3F;
+  --brand:#3A1F55; --on-brand:#F1E6FA;
+  --ok:#81C995; --ok-soft:#18321F; --warn:#F2B64F; --warn-soft:#382A12; --bad:#F28B82; --bad-soft:#40211F;
+  --rule:#2A2E36; --margin:#5A2F2C; --toast:#E8EAED; --on-toast:#202124;
+}
+:root[data-theme="dark"] [data-col]{--c:var(--c-d)}
+[data-col]{--c:var(--c-l)}
+
+*{box-sizing:border-box}
+body{background:var(--page); color:var(--ink); font-family:var(--f-ui); font-size:14px; line-height:1.45; padding-inline:16px; padding-block:16px 48px}
+button,input,select,textarea{font:inherit; color:inherit}
+h1,h2{margin:0; text-wrap:balance; font-weight:500}
+h1{font-size:1.55rem; letter-spacing:-.005em}
+h2{font-size:1rem}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+
+.app{max-width:1180px; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.titlebar{background:var(--brand); color:var(--on-brand); display:flex; align-items:center; justify-content:space-between; gap:10px 16px; padding:10px 16px; flex-wrap:wrap}
+.titlebar .name{font-weight:500; font-size:1rem; letter-spacing:.01em}
+.tb-right{display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-width:0}
+.sem-select{font-size:.8rem; color:var(--on-brand); background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:14px; padding:4px 10px; max-width:240px; cursor:pointer}
+.sem-select option{color:#202124; background:#FFFFFF}
+.store{font-size:.75rem; opacity:.85}
+.tb-icon{display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.14); color:var(--on-brand); border-radius:16px; padding:5px 12px; font-size:.8rem; cursor:pointer}
+.tb-icon:hover{background:rgba(255,255,255,.24)}
+.tb-icon.on{background:rgba(255,255,255,.32); border-color:rgba(255,255,255,.55)}
+.lang{display:inline-flex; align-items:stretch; height:30px; border:1px solid rgba(255,255,255,.3); border-radius:16px; overflow:hidden}
+.lang button{border:0; background:transparent; color:var(--on-brand); font-size:.72rem; font-weight:500; letter-spacing:.06em; padding:0 10px; cursor:pointer; opacity:.72}
+.lang button + button{border-left:1px solid rgba(255,255,255,.22)}
+.lang button:hover{opacity:1; background:rgba(255,255,255,.14)}
+.lang button[aria-pressed="true"]{opacity:1; background:rgba(255,255,255,.3)}
+.lang button:focus-visible{outline:2px solid currentColor; outline-offset:-4px}
+@media (max-width:600px){ .tb-icon .t{display:none} .tb-icon{padding:6px} .store{display:none} .lang{height:32px} }
+.shell{display:grid; grid-template-columns:230px minmax(0,1fr); min-height:560px}
+.shell.solo{grid-template-columns:minmax(0,1fr)}
+[hidden]{display:none !important}
+
+.rail{background:var(--rail); border-right:1px solid var(--line); padding:10px 8px; display:flex; flex-direction:column; gap:2px}
+.rail-label{font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-4); padding:12px 10px 4px}
+.rail-foot{margin-top:auto; padding-top:8px; border-top:1px solid var(--line-2)}
+.tab{display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:transparent; border-radius:0 18px 18px 0; padding:8px 10px; cursor:pointer; color:var(--ink-2)}
+.tab:hover{background:var(--hover)}
+.tab.on{background:var(--primary-soft); color:var(--ink); font-weight:500}
+.tab.sec.on{background:color-mix(in srgb, var(--c) 16%, transparent)}
+.swatch{flex:none; width:6px; height:20px; border-radius:2px; background:var(--c)}
+.tn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tab.ov svg{flex:none; color:var(--ink-3)}
+.tab.ov.on svg{color:var(--primary)}
+.tcount{font-size:.72rem; color:var(--ink-3); background:var(--line-2); border-radius:10px; padding:1px 7px}
+.rlist{display:flex; flex-direction:column; gap:2px}
+.ritem{position:relative; display:flex; align-items:stretch; border-radius:0 18px 18px 0}
+.ritem .tab{padding-right:38px; align-items:center}
+.ritem .swatch{align-self:stretch; height:auto; min-height:20px}
+.tmain{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px}
+.ritem .tn{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25}
+.tbar{display:block; height:3px; border-radius:2px; background:var(--line-2); overflow:hidden; max-width:150px}
+.tbar > span{display:block; height:100%; background:var(--c); border-radius:2px}
+.rmore{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--ink-3); cursor:pointer; display:grid; place-items:center; padding:0; opacity:0; transition:opacity .12s}
+.ritem:hover .rmore,.rmore:focus-visible,.rmore[aria-expanded="true"]{opacity:1}
+.rmore:hover,.rmore[aria-expanded="true"]{background:var(--hover); color:var(--ink)}
+@media (hover:none){ .rmore{opacity:.6} }
+.ritem[draggable="true"]{cursor:grab}
+.ritem.dragging{opacity:.45}
+.ritem.drop-before{box-shadow:0 -2px 0 0 var(--primary)}
+.ritem.drop-after{box-shadow:0 2px 0 0 var(--primary)}
+.tab.add{color:var(--ink-3); font-size:.85rem; margin-top:4px}
+.tab.add .plus{width:6px; text-align:center; font-weight:500; color:var(--ink-4)}
+.tab.add:hover{color:var(--ink)}
+.rmenu{min-width:200px}
+.pop-b:disabled{opacity:.4; cursor:default; background:transparent}
+.vrow.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,35%{background:color-mix(in srgb, var(--c) 18%, transparent)} 100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){ .vrow.flash{animation:none; outline:2px solid var(--c)} }
+.sdot{flex:none; width:8px; height:8px; border-radius:50%}
+.sdot.ok{background:var(--ok)} .sdot.warn{background:var(--warn)} .sdot.bad{background:var(--bad)}
+
+main{min-width:0; padding:22px 24px 32px}
+.page{display:flex; flex-direction:column; gap:18px}
+.page-head{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.sub{margin:4px 0 0; color:var(--ink-3)}
+.hint{margin:0; font-size:.8rem; color:var(--ink-3)}
+.wkbadge{display:flex; flex-direction:column; align-items:center; gap:2px}
+.wkbadge .l{font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--primary); font-weight:500}
+.wkbadge .n{width:44px; height:44px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; font-size:1.3rem; font-weight:500}
+.wkbadge.off .n{background:var(--line-2); color:var(--ink-3)}
+
+.pill{flex:none; font-size:.75rem; font-weight:500; padding:3px 10px; border-radius:999px; white-space:nowrap}
+.pill.ok{background:var(--ok-soft); color:var(--ok)}
+.pill.warn{background:var(--warn-soft); color:var(--warn)}
+.pill.bad{background:var(--bad-soft); color:var(--bad)}
+
+.list{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.item{display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-top:1px solid var(--line-2)}
+.item:first-child{border-top:0}
+.item-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.linkname{display:flex; align-items:center; gap:10px; border:0; background:none; padding:0; cursor:pointer; font-weight:500; font-size:.98rem; text-align:left; min-width:0}
+.linkname:hover .ln{text-decoration:underline}
+.dot{flex:none; width:12px; height:12px; border-radius:50%; background:var(--c)}
+.ln{overflow:hidden; text-overflow:ellipsis}
+.yr{font-size:.72rem; color:var(--ink-4); border:1px solid var(--line); border-radius:4px; padding:0 5px; font-weight:400}
+.item-mid{display:flex; align-items:center; gap:12px; flex-wrap:wrap; color:var(--ink-3); font-size:.85rem}
+.bar{flex:1 1 160px; max-width:280px; height:6px; border-radius:3px; background:var(--line-2); overflow:hidden}
+.bar > span{display:block; height:100%; background:var(--c); border-radius:3px}
+.textbtn{border:0; background:none; padding:0; color:var(--primary); cursor:pointer; font-weight:500}
+.chips{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.chips-l{font-size:.72rem; color:var(--ink-4); margin-right:4px}
+.chip{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:5px 10px; cursor:pointer; font-size:.8rem; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px}
+.chip:hover{background:var(--hover)}
+.chip[aria-pressed="true"]{background:var(--c); border-color:var(--c); color:#fff}
+.chip[aria-pressed="true"]::before{content:"✓"; font-weight:700}
+.empty{border:1px dashed var(--line); border-radius:10px; padding:18px; color:var(--ink-3)}
+
+.how{border:1px solid var(--line); border-radius:10px; padding:12px 16px; color:var(--ink-2)}
+.how summary{cursor:pointer; font-weight:500; color:var(--ink)}
+.how ul{margin:10px 0 2px; padding-left:1.1em; display:flex; flex-direction:column; gap:6px}
+
+.vak-title{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.big-dot{width:16px; height:16px; border-radius:4px; background:var(--c)}
+.panel{border:1px solid var(--line); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px}
+.panel-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.panel-head .aside{font-size:.8rem; color:var(--ink-3)}
+.fold{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; padding:2px 6px 2px 2px; margin-left:-2px; border-radius:6px; cursor:pointer; font:inherit; font-weight:500; color:var(--ink)}
+.fold:hover{background:var(--hover)}
+.fold .chev{color:var(--ink-3); transition:transform .15s}
+.fold[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.panel.folded > :not(.panel-head):not(.bar){display:none !important}
+.panel.folded{gap:8px}
+.note-prev{max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:italic}
+@media (prefers-reduced-motion:reduce){ .fold .chev{transition:none} }
+.panel .bar{flex:none; max-width:none}
+
+.fld{display:flex; flex-direction:column; gap:4px; min-width:0}
+.fld label,.fld .lbl{font-size:.8rem; color:var(--ink-3)}
+.inp{color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; min-width:0}
+.inp:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 1px var(--primary)}
+textarea.inp{resize:vertical; min-height:110px}
+textarea.code{font-family:var(--f-mono); font-size:.75rem; min-height:90px}
+.form-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px}
+.mk{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap}
+.mk .inp{width:120px}
+.btn{border:0; border-radius:18px; padding:8px 18px; background:var(--primary); color:var(--on-primary); font-weight:500; cursor:pointer}
+.btn.ghost{background:transparent; color:var(--primary); border:1px solid var(--line); padding:7px 16px}
+.btn.ghost:hover{background:var(--primary-soft)}
+.btn.danger{background:var(--bad-soft); color:var(--bad)}
+.row-btns{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.checkline{display:flex; align-items:center; gap:8px; color:var(--ink-2)}
+
+.chs{display:flex; flex-direction:column}
+.ch-row{display:grid; grid-template-columns:minmax(90px,1fr) auto 84px 30px 30px 30px; align-items:center; gap:8px 8px; padding:8px 0; border-top:1px solid var(--line-2)}
+.sk{border:0; background:transparent; border-radius:50%; width:30px; height:30px; cursor:pointer; color:var(--ink-4); display:grid; place-items:center; padding:0; opacity:0; transition:opacity .12s}
+.ch-row:hover .sk,.sk:focus-visible,.sk[aria-pressed="true"]{opacity:1}
+.sk:hover{background:var(--hover); color:var(--ink-2)}
+.sk[aria-pressed="true"]{color:var(--ink-3)}
+@media (hover:none){ .sk{opacity:.55} }
+.ch-row.skip .ch-name{color:var(--ink-4); text-decoration:line-through; text-decoration-color:var(--ink-4)}
+.skip-l{font-size:.78rem; color:var(--ink-4); font-style:italic; padding:6px 0; white-space:nowrap}
+.ch-row.skip .nb{opacity:.6}
+.nb{border:0; background:transparent; border-radius:50%; width:30px; height:30px; cursor:pointer; color:var(--ink-4); display:grid; place-items:center; position:relative; padding:0}
+.nb:hover{background:var(--hover); color:var(--ink-2)}
+.nb.has{color:var(--c)}
+.nb.has::after{content:""; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--c); box-shadow:0 0 0 2px var(--surface)}
+.nb[aria-expanded="true"]{background:color-mix(in srgb, var(--c) 15%, transparent); color:var(--c)}
+.ch-note{grid-column:1 / -1; display:flex; flex-direction:column; gap:4px; padding-bottom:4px}
+.ch-note-head{display:flex; justify-content:space-between; gap:10px; font-size:.75rem; color:var(--ink-4)}
+.ch-note .paper textarea{min-height:56px; height:56px; overflow-y:hidden}
+.steps{display:flex; align-items:center; gap:8px; min-width:0}
+.rep{display:flex; align-items:center; gap:2px; width:88px; flex:none}
+.rep.off{visibility:hidden}
+.rb{border:1px solid var(--line); background:var(--surface); width:26px; height:26px; border-radius:50%; cursor:pointer; color:var(--ink-2); padding:0; line-height:1}
+.rb:hover{background:var(--hover)}
+.rc{min-width:30px; text-align:center; font-size:.82rem; font-weight:500; color:var(--c)}
+.cklist{display:flex; flex-direction:column}
+.ckrow{display:grid; grid-template-columns:24px minmax(0,1fr) auto auto auto; gap:6px; align-items:center; padding:5px 0}
+.cknum{color:var(--ink-4); text-align:center; font-size:.8rem}
+.del:disabled,.btn:disabled{opacity:.35; cursor:default}
+.btn.ghost:disabled:hover{background:transparent}
+.ch-row:first-child{border-top:0}
+.ch-name{color:var(--ink); border:1px solid transparent; background:transparent; border-radius:6px; padding:6px 8px; width:100%; min-width:0}
+.ch-name:hover{border-color:var(--line)}
+.ch-name:focus{outline:none; border-color:var(--primary); background:var(--surface)}
+.stepper{display:flex; gap:3px}
+.seg{border:1px solid var(--line); background:var(--surface); cursor:pointer; padding:6px 10px; font-size:.78rem; color:var(--ink-3); min-width:44px}
+.seg:first-child{border-radius:8px 0 0 8px} .seg:last-child{border-radius:0 8px 8px 0}
+.seg:hover{background:var(--hover)}
+.seg[aria-pressed="true"]{background:var(--c); border-color:var(--c); color:#fff}
+.seg .s{display:none}
+.age{font-size:.75rem; color:var(--ink-4); text-align:right; white-space:nowrap}
+.age.late{color:var(--bad); font-weight:500}
+.del{border:0; background:transparent; color:var(--ink-4); cursor:pointer; border-radius:50%; width:30px; height:30px; font-size:1.1rem; line-height:1}
+.del:hover{background:var(--hover); color:var(--bad)}
+.del.armed{width:auto; border-radius:14px; padding:0 8px; font-size:.72rem; color:var(--bad); background:var(--bad-soft)}
+
+.grid-scroll{overflow-x:auto}
+table.grid{border-collapse:collapse; min-width:100%}
+.grid th,.grid td{border:1px solid var(--line-2); padding:0}
+.grid thead th{padding:6px 4px 8px; text-align:center; font-weight:400; vertical-align:bottom; min-width:44px}
+.grid thead .wl{display:block; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-4)}
+.grid thead .wn{display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; font-size:.95rem; color:var(--ink-2); margin-top:2px}
+.grid thead .wd{display:block; font-size:.66rem; color:var(--ink-4)}
+.grid thead th.now .wl{color:var(--primary)}
+.grid thead th.now .wn{background:var(--primary); color:var(--on-primary)}
+.grid thead th.vrij .wn{color:var(--ink-4)}
+.grid tbody th{text-align:left; font-weight:400; color:var(--ink-3); font-size:.8rem; padding:0 10px; white-space:nowrap}
+.gslots{display:flex; gap:2px; padding:3px}
+.gc{display:block; flex:1 1 0; min-width:0; width:100%; height:28px; border:0; background:transparent; cursor:pointer; padding:0}
+.gc span{display:block; height:100%; border-radius:4px}
+.gslots .gc + .gc span{border-radius:4px}
+.grid tbody th .rl{display:flex; align-items:center; gap:4px}
+.cnt{border:0; background:transparent; color:var(--ink-4); font-size:.7rem; padding:1px 5px; border-radius:8px; cursor:pointer; opacity:0; font-family:var(--f-mono)}
+.cnt:hover{background:var(--hover); color:var(--ink-2)}
+.grid tbody tr:hover .cnt,.cnt:focus-visible,.cnt.multi{opacity:1}
+@media (hover:none){ .cnt{opacity:.55} }
+.chip.part{border-color:var(--c); color:var(--ink)}
+.gc.none span{background:transparent; position:relative}
+.gc.none span::after{content:"–"; color:var(--ink-4); display:grid; place-items:center; height:100%; font-size:.8rem}
+.gc.none:hover span{background:var(--hover)}
+.gslots.ov{box-shadow:inset 0 -2px 0 color-mix(in srgb, var(--c) 45%, transparent)}
+.pop{position:fixed; z-index:20; min-width:220px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px; box-shadow:0 8px 24px rgba(0,0,0,.18); display:flex; flex-direction:column; gap:4px; font-size:.85rem}
+.pop-h{font-size:.75rem; color:var(--ink-3); padding:2px 6px 4px}
+.pop-b{border:0; background:transparent; text-align:left; padding:8px 8px; border-radius:6px; cursor:pointer; color:var(--ink)}
+.pop-b:hover{background:var(--hover)}
+.pop-b.sub{color:var(--primary); font-size:.8rem}
+.pop-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 6px 4px 8px}
+.pop-step{display:flex; align-items:center; gap:6px}
+.pop-n{min-width:14px; text-align:center; font-weight:500}
+.pop-note{font-size:.75rem; color:var(--ink-4); padding:2px 8px 4px}
+.rb:disabled{opacity:.35; cursor:default}
+.chip .cc{font-size:.72rem; opacity:.8}
+.gc:hover span{background:var(--hover)}
+.gc[aria-pressed="true"] span{background:var(--c); color:#fff; display:grid; place-items:center; font-size:.8rem}
+.gc[aria-pressed="true"] span::after{content:"✓"}
+td.now{background:color-mix(in srgb, var(--primary) 6%, transparent)}
+.gc.missed[aria-pressed="false"] span{background:var(--bad-soft)}
+.chip,.seg,.gc{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
+.gc.na span{border:1px dashed var(--line); background:repeating-linear-gradient(135deg, transparent 0 4px, var(--line-2) 4px 5px)}
+.gc.na:hover span{background:repeating-linear-gradient(135deg, transparent 0 4px, var(--line) 4px 5px)}
+.seg.na{border-style:dashed; color:var(--ink-4); text-decoration:line-through; background:repeating-linear-gradient(135deg, transparent 0 4px, var(--line-2) 4px 5px)}
+.chip.na{border-style:dashed; color:var(--ink-4); text-decoration:line-through}
+.na-hint{font-size:.75rem; color:var(--ink-4)}
+td.vrij{background:repeating-linear-gradient(135deg, transparent 0 6px, var(--line-2) 6px 7px); height:34px}
+
+.paper{position:relative; border:1px solid var(--line-2); border-radius:6px; overflow:hidden}
+.paper textarea{display:block; width:100%; min-height:260px; resize:vertical; border:0; outline:none; color:var(--ink); font-size:.95rem;
+  line-height:28px; padding:0 14px 0 48px; background-color:var(--surface);
+  background-image:linear-gradient(90deg, transparent 38px, var(--margin) 38px, var(--margin) 39px, transparent 39px), linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size:100% 100%, 100% 28px; background-position:0 0, 0 27px; background-attachment:local}
+.paper:focus-within{border-color:var(--primary)}
+.saved{font-size:.75rem; color:var(--ink-4)}
+
+.weekpick{display:flex; flex-wrap:wrap; gap:6px}
+.wp{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:4px 8px; font-size:.72rem; cursor:pointer; color:var(--ink-2); display:flex; flex-direction:column; align-items:center; min-width:54px; line-height:1.3}
+.wp b{font-weight:500; font-size:.8rem}
+.wp:hover{background:var(--hover)}
+.wp[aria-pressed="true"]{border-style:dashed; color:var(--ink-4); background:var(--line-2)}
+.vrows{display:flex; flex-direction:column}
+.vrow{display:grid; grid-template-columns:minmax(0,1fr) 110px auto; grid-template-areas:"name label btns" "pal pal pal"; gap:8px 10px; align-items:center; padding:12px 0; border-top:1px solid var(--line-2)}
+.vrow:first-child{border-top:0}
+.vrow .v-name{grid-area:name} .vrow .v-label{grid-area:label} .vrow .v-btns{grid-area:btns; display:flex; gap:2px; align-items:center; align-self:end; padding-bottom:4px} .vrow .pal{grid-area:pal; display:flex; gap:8px; flex-wrap:wrap}
+.pc{width:22px; height:22px; border-radius:50%; border:0; background:var(--c); cursor:pointer; padding:0}
+.pc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--c)}
+.icon{border:0; background:transparent; border-radius:50%; width:30px; height:30px; cursor:pointer; color:var(--ink-3)}
+.icon:hover{background:var(--hover)}
+.icon:disabled{opacity:.3; cursor:default; background:transparent}
+.semrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line-2); flex-wrap:wrap}
+.semrow:first-child{border-top:0}
+.semrow .meta{color:var(--ink-3); font-size:.8rem}
+.badge-now{font-size:.72rem; color:var(--primary); font-weight:500}
+
+.banner{margin:12px 16px 0; border:1px solid var(--warn); background:var(--warn-soft); border-radius:8px; padding:10px 14px}
+.toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:var(--toast); color:var(--on-toast); padding:10px 16px; border-radius:6px; font-size:.85rem; z-index:10; max-width:calc(100% - 32px)}
+
+@media (max-width:760px){
+  .shell{grid-template-columns:1fr}
+  .rail{flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); padding:8px; gap:4px}
+  .rail-label{display:none}
+  .rail-foot{margin-top:0; padding-top:0; border-top:0; display:flex}
+  .tab{width:auto; flex:none; border-radius:18px; padding:7px 12px}
+  .tab .tn{max-width:150px}
+  .rlist{flex-direction:row; gap:4px}
+  .ritem{flex:none; border-radius:18px}
+  .ritem .tn{display:block; white-space:nowrap; -webkit-line-clamp:unset}
+  .ritem .tab{padding-right:34px}
+  .ritem .swatch{align-self:center; height:18px}
+  .tab.add{margin-top:0}
+  .tab.add .tn{display:none}
+  .tcount{display:none}
+  main{padding:18px 14px 28px}
+}
+@media (max-width:600px){
+  .ch-row{grid-template-columns:minmax(0,1fr) auto 30px 30px 30px}
+  .ch-row .steps{grid-column:1 / -1; grid-row:2}
+  .steps .stepper{flex:1; min-width:0}
+  .rep.off{display:none}
+  .seg{flex:1; min-width:0; padding:7px 4px}
+  .seg .l{display:none} .seg .s{display:inline}
+  .vrow{grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name btns" "label label" "pal pal"}
+}
+@media (prefers-reduced-motion:no-preference){ .chip,.seg,.gc span,.tab,.wp{transition:background-color .12s, border-color .12s} }
+</style>
+
+<div class="app">
+  <div class="titlebar">
+    <span class="name">On Track</span>
+    <div class="tb-right" id="tb-right"></div>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+  <div class="shell">
+    <nav class="rail" id="rail" aria-label="Vakken"></nav>
+    <main id="main"><div class="page"><p class="sub">Laden…</p></div></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="imp-file" accept=".json,application/json" hidden>
+<div class="pop" id="pop" role="dialog" aria-label="Weekvakje aanpassen" hidden></div>
+<div class="pop rmenu" id="rmenu" role="menu" aria-label="Vak-opties" hidden></div>
+
+<script>
+(function(){
+  const DAY = 864e5;
+  const DEFAULT_CHECKS = ["Les", "Verwerkt", "Oefeningen", "Herhaald"];
+  const MAX_CHECKS = 8;
+  const MONTHS = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+  const PALETTE = [["#3F51B5","#9FA8DA"],["#039BE5","#81D4FA"],["#0B8043","#7CD19A"],["#E8511E","#FFAB91"],["#8E24AA","#CE93D8"],["#B97A00","#F6CF65"],["#D81B60","#F48FB1"],["#2E9E6A","#A5D6A7"],["#616161","#BDBDBD"],["#795548","#BCAAA4"]];
+  const COLOR_NAMES = ["blauw","lichtblauw","groen","oranje","paars","geel","roze","mintgroen","grijs","bruin"];
+  const LOCAL_KEY = "vakkenmeter-v1";
+  // interne sleutels houden de oude naam (vakkenmeter-…), zodat bestaande gegevens en back-ups blijven werken
+  const LANG_KEY = "vakkenmeter-lang";
+  const MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const COLOR_NAMES_EN = ["blue","light blue","green","orange","purple","yellow","pink","mint green","grey","brown"];
+  // standaardnamen van de checks worden opgeslagen zoals ze zijn en getoond in de gekozen taal
+  const CHECK_NAMES = [["Les","Lecture"],["Verwerkt","Studied"],["Oefeningen","Exercises"],["Herhaald","Reviewed"],["Nieuwe stap","New step"]];
+  const SHORT_EN = new Map([["Lecture","Lect."],["Studied","Stud."],["Exercises","Ex."],["Reviewed","Rev."]]);
+  function detectLang(){
+    try{ const l = localStorage.getItem(LANG_KEY); if(l === "nl" || l === "en") return l; }catch(e){}
+    const prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    return prefs.some(x => /^nl(-|$)/i.test(String(x))) ? "nl" : "en";
+  }
+  let lang = detectLang();
+  const T = (nl, en) => lang === "en" ? en : nl;
+  function checkName(c){
+    const p = CHECK_NAMES.find(x => x[0] === c || x[1] === c);
+    if(p) return lang === "en" ? p[1] : p[0];
+    const m = /^(?:Stap|Step) (\d+)$/.exec(c);
+    return m ? T("Stap ", "Step ") + m[1] : c;
+  }
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  const parseISO = s => { const p = String(s || "").split("-").map(Number); return (p.length === 3 && p.every(x => !isNaN(x))) ? new Date(p[0], p[1]-1, p[2]) : null; };
+  const fmt = d => d.getDate() + " " + (lang === "en" ? MONTHS_EN : MONTHS)[d.getMonth()];
+  const daysSince = s => { const d = parseISO(s); return d ? Math.round((today - d) / DAY) : 0; };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const mondayOf = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const shortLabel = c => (lang === "en" && SHORT_EN.get(c)) || (c.length > 6 ? c.slice(0, 4) + "." : c);
+  function colVars(k){ const c = PALETTE[((k|0) % PALETTE.length + PALETTE.length) % PALETTE.length]; return "--c-l:" + c[0] + ";--c-d:" + c[1]; }
+
+  /* ---------- storage adapters ---------- */
+  function merge(a, b){
+    const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
+    Object.keys(b).forEach(k => {
+      const v = b[k];
+      if(v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object" && !Array.isArray(out[k])) out[k] = merge(out[k], v);
+      else out[k] = v;
+    });
+    return out;
+  }
+  function localStore(){
+    let map = {}, persist = true;
+    try{ const raw = localStorage.getItem(LOCAL_KEY); if(raw) map = JSON.parse(raw) || {}; }catch(e){ persist = false; }
+    const ls = new Set();
+    const save = () => { if(!persist) return; try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(map)); }catch(e){ persist = false; } };
+    const emit = () => ls.forEach(l => l());
+    const colDocs = col => { const n = col.split("/").length + 1; return Object.keys(map).filter(k => k.startsWith(col + "/") && k.split("/").length === n).map(k => Object.assign({id: k.split("/").pop()}, clone(map[k]))); };
+    try{ window.addEventListener("storage", e => { if(e.key === LOCAL_KEY){ try{ map = JSON.parse(e.newValue || "{}") || {}; }catch(_){} emit(); } }); }catch(e){}
+    return {
+      kind: "local", get persistent(){ return persist; },
+      sub(col, cb){ const l = () => cb(colDocs(col)); ls.add(l); setTimeout(l, 0); return () => ls.delete(l); },
+      subDoc(path, cb){ const l = () => cb(map[path] ? clone(map[path]) : null); ls.add(l); setTimeout(l, 0); return () => ls.delete(l); },
+      list: col => Promise.resolve(colDocs(col)),
+      set(p, d){ map[p] = clone(d); save(); emit(); return Promise.resolve(); },
+      update(p, d){ if(!map[p]) return Promise.reject({code: "invalid_argument", message: T("item bestaat niet meer", "item no longer exists")}); map[p] = merge(map[p], clone(d)); save(); emit(); return Promise.resolve(); },
+      del(p){ delete map[p]; save(); emit(); return Promise.resolve(); },
+      dump: () => Promise.resolve(clone(map))
+    };
+  }
+
+  /* ---------- state ---------- */
+  let store = null, config = null, semesters = [], vakken = [], activeId = null, unsubV = null;
+  let view = "overzicht", pending = false, armed = null, exportText = "";
+  const loaded = {config: false, sems: false, vak: false};
+  const queues = {}, noteTimers = {}, chNoteTimers = {}, openNotes = new Set();
+
+  function banner(t){ const b = document.getElementById("banner"); b.textContent = t; b.hidden = false; }
+  let toastT = null;
+  function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
+  function lost(){ banner(T("De verbinding met je gegevens is weggevallen. Herlaad de pagina.", "Lost the connection to your data. Reload the page.")); }
+
+  function write(path, fn){
+    const run = () => fn().catch(err => {
+      if(err && err.code === "unavailable") return new Promise(r => setTimeout(r, 400 + Math.random()*600)).then(fn);
+      throw err;
+    }).catch(err => { banner(T("Niet opgeslagen (", "Not saved (") + ((err && err.message) || T("onbekende fout", "unknown error")) + T("). Herlaad de pagina en probeer opnieuw.", "). Reload the page and try again.")); throw err; });
+    queues[path] = (queues[path] || Promise.resolve()).catch(() => {}).then(run);
+    return queues[path];
+  }
+  const upd = (p, d) => write(p, () => store.update(p, d));
+  const put = (p, d) => write(p, () => store.set(p, d));
+  const rm = p => write(p, () => store.del(p));
+  const sPath = id => "semesters/" + id;
+  const vPath = id => "semesters/" + activeId + "/vakken/" + id;
+
+  const activeSem = () => semesters.find(s => s.id === activeId) || null;
+  const vk = id => vakken.find(x => x.id === id);
+  const chs = v => Array.isArray(v.hoofdstukken) ? v.hoofdstukken : [];
+  const norm = v => Object.assign({checks: {}, hoofdstukken: [], notitie: "", label: "", kleur: 0}, v);
+
+  function semInfo(s){
+    const start = parseISO(s && s.start) || mondayOf(today);
+    const n = clamp(Math.round(Number(s && s.weken) || 13), 1, 30);
+    const vrij = new Set(Array.isArray(s && s.vrij) ? s.vrij : []);
+    const raw = Math.floor((today - start) / (7*DAY)) + 1;
+    const weeks = []; let les = 0;
+    for(let k = 1; k <= n; k++){
+      const isV = vrij.has(k); if(!isV) les++;
+      weeks.push({k, les: isV ? null : les, vrij: isV, start: new Date(start.getTime() + (k-1)*7*DAY)});
+    }
+    const stored = (s && Array.isArray(s.checks) && s.checks.length >= 1) ? s.checks.slice(0, MAX_CHECKS).map((c, i) => String(c || (T("Stap ", "Step ") + (i+1)))) : DEFAULT_CHECKS.slice();
+    const checks = stored.map(checkName);   // zoals getoond (standaardnamen in de gekozen taal); stored = zoals opgeslagen
+    const cur = (raw >= 1 && raw <= n) ? weeks[raw-1] : null;
+    const nc = checks.length;
+    return {start, n, weeks, raw, cur, checks, stored, nc, doneAt: nc >= 3 ? nc - 1 : nc, openNa: clamp(Math.round(Number(s && s.openNa) || 7), 1, 60), total: les};
+  }
+  function weekLabel(si){
+    if(si.raw < 1) return T("Start op ", "Starts ") + fmt(si.start);
+    if(si.raw > si.n) return T("Alle lesweken voorbij", "All teaching weeks are over");
+    const w = si.cur, e = new Date(w.start.getTime() + 6*DAY);
+    return (w.vrij ? T("Vrije week", "Week off") : T("Lesweek ", "Week ") + w.les) + " · " + w.start.getDate() + "–" + fmt(e);
+  }
+  // elke check is true (gedaan), false (nog te doen) of "na" (niet van toepassing: telt niet mee)
+  const NA = "na";
+  const normCell = x => x === NA ? NA : !!x;
+  const isDone = x => x === true;
+  const isNA = x => x === NA;
+  const okCell = x => x === true || x === NA;
+  // Weekrooster: een vakje kan uit meerdere blokjes bestaan (bv. 2 colleges per week).
+  // Eén blokje: true / false / "na". Meerdere blokjes: tekst met per blokje 1 (gedaan), 0 (te doen) of n (n.v.t.), bv. "01".
+  // aantal per week: standaard per rij (v.aantal), per week aan te passen (v.perWeek.wN), 0 = geen die week
+  const baseCnt = (v, ci) => clamp(Math.round(Number((v.aantal || [])[ci]) || 1), 1, 4);
+  function weekOverride(v, ci, k){ const pw = v.perWeek && v.perWeek["w"+k]; const x = pw ? pw[ci] : null; return (x == null || x === "" || isNaN(Number(x))) ? null : clamp(Math.round(Number(x)), 0, 6); }
+  function cntOf(v, ci, k){ const o = k == null ? null : weekOverride(v, ci, k); return o == null ? baseCnt(v, ci) : o; }
+  const keepCell = c => (typeof c === "string" && c !== NA) ? c : normCell(c);
+  function weekRaw(v, k, n){ const a = (((v.checks || {})["w"+k]) || []).slice(0, n).map(keepCell); while(a.length < n) a.push(false); return a; }
+  function slotsOf(cell, n){
+    if(n <= 0) return [];
+    let a;
+    if(typeof cell === "string" && cell !== NA) a = cell.split("").map(ch => ch === "1" ? true : ch === "n" ? NA : false);
+    else a = [];
+    if(!a.length) a = Array(n).fill(normCell(cell));
+    a = a.slice(0, n); while(a.length < n) a.push(false);
+    return a;
+  }
+  const packSlots = a => a.length === 1 ? a[0] : a.map(x => x === true ? "1" : x === NA ? "n" : "0").join("");
+  const cellSlots = (v, k, ci, n) => slotsOf(weekRaw(v, k, n)[ci], cntOf(v, ci, k));
+  const cellOk = (v, k, ci, n) => cellSlots(v, k, ci, n).every(okCell);
+  function weekDone(v, k, n){ for(let ci = 0; ci < n; ci++) if(!cellOk(v, k, ci, n)) return false; return true; }
+  // per hoofdstuk: array met een vinkje per stap (oude gegevens bewaarden enkel een aantal stappen op rij)
+  function stepsOf(h, nc){
+    let a;
+    if(Array.isArray(h.klaar)) a = h.klaar.slice(0, nc).map(normCell);
+    else { const s = clamp(h.stap || 0, 0, nc); a = []; for(let i = 0; i < nc; i++) a.push(i < s); }
+    while(a.length < nc) a.push(false);
+    return a;
+  }
+  const started = a => a.some(isDone);
+  const applicable = a => a.filter(x => !isNA(x)).length;
+  const allDone = a => applicable(a) > 0 && a.every(okCell);
+  const processed = (a, si) => a.slice(0, si.doneAt).every(okCell);
+  const openDays = (h, si) => { const a = stepsOf(h, si.nc); return (started(a) && !processed(a, si) && h.gezienOp) ? daysSince(h.gezienOp) : 0; };
+  function status(v, si){
+    let behind = 0; si.weeks.forEach(w => { if(!w.vrij && w.k < si.raw && !weekDone(v, w.k, si.nc)) behind++; });
+    const open = chs(v).filter(h => !h.skip && openDays(h, si) > si.openNa).length;
+    const lvl = n => n >= 2 ? 2 : n;
+    const s = Math.max(lvl(behind), lvl(open));
+    const why = [];
+    if(behind) why.push(behind + (behind === 1 ? T(" week achter", " week behind") : T(" weken achter", " weeks behind")));
+    if(open) why.push(open + T(" hfdst. open", " ch. open"));
+    return {cls: ["ok","warn","bad"][s], label: s ? why.join(" · ") : T("Op schema", "On track")};
+  }
+  // hoofdstukken met skip:true ("niet te kennen") tellen nergens mee
+  function progress(v, nc){
+    const all = chs(v); if(!all.length) return null;
+    // tellen enkel: hoofdstukken die je moet kennen, en daarin enkel de stappen die van toepassing zijn
+    const c = all.filter(h => !h.skip && applicable(stepsOf(h, nc)) > 0), skipped = all.filter(h => h.skip).length;
+    if(!c.length) return {pct: 100, done: 0, n: 0, skipped};
+    let t = 0, tot = 0;
+    c.forEach(h => { const a = stepsOf(h, nc); t += a.filter(isDone).length; tot += applicable(a); });
+    return {pct: Math.round(100*t/tot), done: c.filter(h => allDone(stepsOf(h, nc))).length, n: c.length, skipped};
+  }
+  function current(v, nc){
+    const c = chs(v), open = h => !h.skip && stepsOf(h, nc).some(x => x === false);
+    let i = c.findIndex(h => open(h) && started(stepsOf(h, nc)));
+    if(i < 0) i = c.findIndex(open);
+    return i < 0 ? null : {i, h: c[i]};
+  }
+  function nowText(v, si){
+    if(!chs(v).length) return "";
+    const c = current(v, si.nc);
+    if(!c) return T("Alle hoofdstukken afgewerkt", "All chapters done");
+    const next = stepsOf(c.h, si.nc).indexOf(false);
+    return T("Nu: ", "Now: ") + c.h.naam + T(" · nog te doen: ", " · next: ") + si.checks[next < 0 ? 0 : next];
+  }
+
+  /* ---------- render ---------- */
+  function render(force){
+    const ae = document.activeElement;
+    const typing = ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && /^(text|number|date)$/.test(ae.type)));
+    if(!force && (typing || pointerDown)){ pending = true; return; }
+    pending = false;
+    const fid = ae && ae.id;
+    renderTop(); renderRail(); renderMain();
+    document.querySelectorAll('textarea[data-inp="chnote"]').forEach(fitNote);
+    if(fid){ const el = document.getElementById(fid); if(el && el !== document.activeElement) try{ el.focus({preventScroll: true}); }catch(e){} }
+  }
+  document.addEventListener("focusout", () => setTimeout(() => { if(pending) render(); }, 250));
+  // niet hertekenen tussen indrukken en loslaten, anders gaat een klik verloren
+  let pointerDown = false;
+  document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+  const release = () => setTimeout(() => { pointerDown = false; if(pending) render(); }, 0);
+  document.addEventListener("pointerup", release, true);
+  document.addEventListener("pointercancel", release, true);
+
+  function indicator(){
+    if(!store) return "";
+    return store.persistent ? T("Opgeslagen op dit toestel", "Saved on this device") : T("Wordt niet bewaard (privévenster?)", "Not being saved (private window?)");
+  }
+  /* ---------- taal ---------- */
+  function applyLang(){
+    document.documentElement.lang = lang;
+    const lbl = (id, t) => { const el = document.getElementById(id); if(el) el.setAttribute("aria-label", t); };
+    lbl("rail", T("Vakken", "Courses"));
+    lbl("pop", T("Weekvakje aanpassen", "Edit week box"));
+    lbl("rmenu", T("Vak-opties", "Course options"));
+  }
+  function setLang(l){
+    if((l !== "nl" && l !== "en") || l === lang) return;
+    // wat al in een formulier staat (welkom, nieuw semester, plakvak) niet kwijtraken bij het hertekenen
+    const keep = {};
+    document.querySelectorAll("#main input[id]:not([data-set]):not([data-inp]):not([readonly]), #main textarea[id]:not([data-inp]):not([readonly])").forEach(el => { keep[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+    lang = l;
+    try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+    applyLang(); closePop(); closeRmenu(); clearTimeout(toastT); document.getElementById("toast").hidden = true; render(true);
+    Object.keys(keep).forEach(id => { const el = document.getElementById(id); if(!el) return; if(el.type === "checkbox") el.checked = keep[id]; else if(el.value !== keep[id]) el.value = keep[id]; });
+  }
+  function renderTop(){
+    let h = "";
+    if(semesters.length){
+      h += '<select class="sem-select" id="sem-select" aria-label="Semester">';
+      semesters.forEach(s => { h += '<option value="' + esc(s.id) + '"' + (s.id === activeId ? " selected" : "") + '>' + esc(s.naam || "Semester") + '</option>'; });
+      h += '</select>';
+    }
+    h += '<span class="store">' + esc(indicator()) + '</span>';
+    h += '<div class="lang" role="group" aria-label="' + T("Taal", "Language") + '">'
+      + '<button type="button" id="lang-nl" data-act="lang" data-l="nl" lang="nl" title="Nederlands" aria-pressed="' + (lang === "nl") + '">NL</button>'
+      + '<button type="button" id="lang-en" data-act="lang" data-l="en" lang="en" title="English" aria-pressed="' + (lang === "en") + '">EN</button></div>';
+    if(semesters.length){
+      const on = resolveView() === "instellingen";
+      h += '<button type="button" class="tb-icon' + (on ? ' on' : '') + '" id="tb-settings" data-act="nav" data-view="' + (on ? 'overzicht' : 'instellingen') + '" aria-label="' + T("Instellingen", "Settings") + '" aria-pressed="' + on + '">'
+        + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'
+        + '<span class="t">' + T("Instellingen", "Settings") + '</span></button>';
+    }
+    document.getElementById("tb-right").innerHTML = h;
+  }
+
+  function resolveView(){
+    if(loaded.sems && !semesters.length) return "welkom";
+    if(view === "welkom" && semesters.length) view = "overzicht";
+    if(view.startsWith("vak-") && loaded.vak && !vk(view.slice(4))) view = "overzicht";
+    return view;
+  }
+
+  function renderRail(){
+    const vw = resolveView(), rail = document.getElementById("rail");
+    const solo = vw === "welkom" || !loaded.sems;
+    document.querySelector(".shell").classList.toggle("solo", solo);
+    if(solo){ rail.innerHTML = ""; rail.hidden = true; return; }
+    rail.hidden = false;
+    const si = semInfo(activeSem());
+    const ok = vakken.filter(v => status(v, si).cls === "ok").length;
+    let h = '<button type="button" class="tab ov' + (vw === "overzicht" ? " on" : "") + '" id="nav-overzicht" data-act="nav" data-view="overzicht">'
+      + '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+      + '<span class="tn">' + T("Overzicht", "Overview") + '</span>' + (vakken.length ? '<span class="tcount mono">' + ok + '/' + vakken.length + '</span>' : '') + '</button>';
+    h += '<div class="rail-label">' + T("Vakken", "Courses") + '</div><div class="rlist" id="rlist">';
+    vakken.forEach(v => {
+      const st = status(v, si), pr = progress(v, si.nc), on = vw === "vak-" + v.id, id = esc(v.id);
+      h += '<div class="ritem' + (on ? ' on' : '') + '" data-col style="' + colVars(v.kleur) + '" draggable="true" data-drag="' + id + '">'
+        + '<button type="button" class="tab sec' + (on ? ' on' : '') + '" id="nav-' + id + '" data-act="nav" data-view="vak-' + id + '" title="' + esc(v.naam) + ' · ' + esc(st.label) + '">'
+        + '<span class="swatch"></span><span class="tmain"><span class="tn">' + esc(v.naam) + '</span>'
+        + (pr && pr.n ? '<span class="tbar" aria-hidden="true"><span style="width:' + pr.pct + '%"></span></span>' : '') + '</span>'
+        + '<span class="sdot ' + st.cls + '" aria-label="' + esc(st.label) + '"></span></button>'
+        + '<button type="button" class="rmore" id="rmore-' + id + '" data-act="rmenu" data-id="' + id + '" aria-haspopup="menu" aria-expanded="' + (rmenuId === v.id) + '" aria-label="' + T("Opties voor ", "Options for ") + esc(v.naam) + '" title="' + T("Verplaatsen of instellingen", "Move or open settings") + '">'
+        + '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>';
+    });
+    h += '</div><button type="button" class="tab add" id="nav-addvak" data-act="railadd" aria-label="' + T("Vak toevoegen", "Add course") + '"><span class="plus" aria-hidden="true">+</span><span class="tn">' + T("Vak toevoegen", "Add course") + '</span></button>';
+    rail.innerHTML = h;
+  }
+
+  function renderMain(){
+    const m = document.getElementById("main");
+    if(!loaded.sems){ m.innerHTML = '<div class="page"><p class="sub">' + T("Laden…", "Loading…") + '</p></div>'; return; }
+    const vw = resolveView();
+    if(vw === "welkom"){ m.innerHTML = welcome(); return; }
+    const s = activeSem(); const si = semInfo(s);
+    if(vw === "instellingen"){ m.innerHTML = settings(s, si); return; }
+    const v = vw.startsWith("vak-") ? vk(vw.slice(4)) : null;
+    m.innerHTML = v ? vakPage(v, si) : overview(s, si);
+  }
+
+  function welcome(){
+    const mon = mondayOf(today);
+    return '<div class="page"><div><h1>' + T("Welkom bij On Track", "Welcome to On Track") + '</h1><p class="sub">' + T("Volg per vak of je mee bent: vier checks per lesweek, hoofdstukken met voortgang en notities. Stel eerst je semester in, dat duurt een minuut.", "See per course whether you're keeping up: four checks per teaching week, chapters with progress, and notes. Set up your semester first, it takes a minute.") + '</p></div>'
+      + '<section class="panel" aria-labelledby="h-w"><h2 id="h-w">' + T("Nieuw semester", "New semester") + '</h2><div class="form-grid">'
+      + '<div class="fld"><label for="w-naam">' + T("Naam", "Name") + '</label><input class="inp" type="text" id="w-naam" placeholder="Semester 1 · 2026–2027"></div>'
+      + '<div class="fld"><label for="w-start">' + T("Eerste lesdag (maandag van lesweek 1)", "First day of classes (Monday of week 1)") + '</label><input class="inp" type="date" id="w-start" value="' + iso(mon) + '"></div>'
+      + '<div class="fld"><label for="w-weken">' + T("Aantal weken tot de examens", "Number of weeks until the exams") + '</label><input class="inp" type="number" id="w-weken" min="1" max="30" value="13" inputmode="numeric"></div>'
+      + '</div><div class="fld"><label for="w-vakken">' + T("Je vakken, één per regel", "Your courses, one per line") + '</label><textarea class="inp" id="w-vakken" placeholder="' + T("Wiskunde&#10;Mechanica&#10;Chemie", "Calculus&#10;Mechanics&#10;Chemistry") + '"></textarea></div>'
+      + '<p class="hint">' + T("Vakantieweken, kleuren en extra vakken stel je later in bij Instellingen.", "Holiday weeks, colours and extra courses can be set later in Settings.") + '</p>'
+      + '<div class="row-btns"><button type="button" class="btn" id="w-go" data-act="welcome">Start</button></div></section>'
+      + '<section class="panel" aria-labelledby="h-wb"><h2 id="h-wb">' + T("Al een back-up?", "Already have a backup?") + '</h2><p class="hint">' + T("Zet je vakken, vinkjes, hoofdstukken en notities terug uit een back-upbestand (.json).", "Restore your courses, ticks, chapters and notes from a backup file (.json).") + '</p>'
+      + '<div class="row-btns"><button type="button" class="btn ghost" id="impfile" data-act="impfile">' + T("Back-upbestand kiezen", "Choose backup file") + '</button></div></section>'
+      + '<p class="hint">' + T("Je gegevens blijven op dit toestel. Om ze naar een ander toestel te verhuizen, gebruik je de back-up bij Instellingen.", "Your data stays on this device. To move it to another device, use the backup in Settings.") + '</p></div>';
+  }
+
+  function overview(s, si){
+    const ok = vakken.filter(v => status(v, si).cls === "ok").length;
+    const badge = si.cur && !si.cur.vrij ? '<div class="wkbadge" aria-hidden="true"><span class="l">Week</span><span class="n">' + si.cur.les + '</span></div>'
+      : '<div class="wkbadge off" aria-hidden="true"><span class="l">Week</span><span class="n">–</span></div>';
+    let h = '<div class="page"><div class="page-head"><div><h1>' + T("Overzicht", "Overview") + '</h1><p class="sub">' + esc(weekLabel(si)) + (vakken.length ? ' · ' + ok + '/' + vakken.length + T(" vakken op schema", " courses on track") : '') + '</p></div>' + badge + '</div>';
+    if(!vakken.length){
+      return h + '<div class="empty">' + T("Nog geen vakken in dit semester. ", "No courses in this semester yet. ") + '<button type="button" class="textbtn" id="ov-empty" data-act="nav" data-view="instellingen">' + T("Voeg ze toe bij Instellingen", "Add them in Settings") + '</button>.</div></div>';
+    }
+    const canTick = si.cur && !si.cur.vrij;
+    h += '<div class="list">';
+    vakken.forEach(v => {
+      const st = status(v, si), pr = progress(v, si.nc);
+      h += '<article class="item" data-col style="' + colVars(v.kleur) + '"><div class="item-top">'
+        + '<button type="button" class="linkname" id="ov-open-' + esc(v.id) + '" data-act="nav" data-view="vak-' + esc(v.id) + '"><span class="dot"></span><span class="ln">' + esc(v.naam) + '</span>' + (v.label ? '<span class="yr">' + esc(v.label) + '</span>' : '') + '</button>'
+        + '<span class="pill ' + st.cls + '">' + esc(st.label) + '</span></div><div class="item-mid">';
+      if(pr){
+        h += '<div class="bar" role="progressbar" aria-valuenow="' + pr.pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + T("Voortgang ", "Progress ") + esc(v.naam) + '"><span style="width:' + pr.pct + '%"></span></div>'
+          + '<span class="mono">' + pr.pct + '%</span><span>' + esc(nowText(v, si)) + '</span>';
+      } else {
+        h += '<span>' + T("Nog geen hoofdstukken.", "No chapters yet.") + '</span><button type="button" class="textbtn" id="ov-add-' + esc(v.id) + '" data-act="nav" data-view="vak-' + esc(v.id) + '">' + T("Hoofdstukken ingeven", "Add chapters") + '</button>';
+      }
+      h += '</div>';
+      if(canTick){
+        h += '<div class="chips" role="group" aria-label="' + T("Deze week", "This week") + '"><span class="chips-l">' + T("Deze week", "This week") + '</span>';
+        si.checks.forEach((c, ci) => {
+          const sl = cellSlots(v, si.cur.k, ci, si.nc), app = sl.filter(x => !isNA(x)).length, dn = sl.filter(isDone).length;
+          const allNA = sl.every(isNA), full = !allNA && sl.every(okCell), part = !full && dn > 0;
+          const label = esc(c) + (sl.length > 1 && !allNA ? ' <span class="cc mono">' + dn + '/' + app + '</span>' : '');
+          h += '<button type="button" class="chip' + (allNA ? ' na' : '') + (part ? ' part' : '') + '" id="ov-wk-' + esc(v.id) + '-' + ci + '" aria-pressed="' + full + '" data-act="wk" data-id="' + esc(v.id) + '" data-k="' + si.cur.k + '" data-ci="' + ci + '" title="' + esc(c) + (allNA ? T(" · niet van toepassing", " · not applicable") : '') + (sl.length > 1 ? T(" · klik: volgende afvinken", " · click: tick off the next one") : '') + T(" · rechtsklik of lang indrukken: niet van toepassing", " · right-click or long-press: not applicable") + '">' + label + '</button>';
+        });
+        h += '</div>';
+      }
+      h += '</article>';
+    });
+    const allCk = si.checks.map(esc).join(", "), openCk = esc(si.checks.slice(0, si.doneAt).join(", ")), lastCk = esc(si.checks[si.nc-1]);
+    h += '</div><details class="how" id="how"><summary>' + T("Hoe de status berekend wordt", "How the status is calculated") + '</summary><ul>'
+      + (lang === "en"
+        ? '<li><b>Not applicable:</b> no exercise session that week, or a chapter without exercises? Right-click the box (on your phone: long-press). It gets striped and no longer counts anywhere. Right-click again to undo.</li>'
+          + '<li><b>Several times a week:</b> in the weekly grid, click ×1 next to e.g. Lecture to make it ×2 by default. Is one week different (1 lecture, 3 lectures or none)? Right-click that box and change "Times this week". Adjusted weeks get a thin line at the bottom. On the overview, one click ticks off the next block.</li>'
+          + '<li><b>Weekly grid:</b> every past teaching week in which not all boxes (' + allCk + ') are ticked or set to not applicable counts as 1 week behind. Weeks off don\'t count.</li>'
+          + '<li><b>Chapters:</b> a chapter you started more than ' + si.openNa + ' days ago, but where ' + openCk + ' aren\'t all ticked yet, counts as open.</li>'
+          + '<li><b>Status:</b> 1 week behind or 1 open chapter turns orange, 2 or more turns red. The worse of the two counts.</li>'
+          + '<li><b>Progress %:</b> the number of ticked steps divided by all steps that apply. Chapters you mark as "not required" with ⊘ don\'t count at all.</li>'
+          + '<li><b>Counter for ' + lastCk + ':</b> press + every time you go over a chapter again. On the right you see how long ago the last time was.</li>'
+        : '<li><b>Niet van toepassing:</b> geen oefenzitting die week, of heeft een hoofdstuk geen oefeningen? Rechtsklik op het vakje (op je gsm: lang indrukken). Het wordt gestreept en telt nergens meer mee. Nog eens rechtsklikken zet het terug.</li>'
+          + '<li><b>Meerdere keren per week:</b> klik in het weekrooster op ×1 naast bv. Les om er standaard ×2 van te maken. Wijkt een week af (1 college, 3 colleges of geen)? Rechtsklik op dat vakje en pas "Aantal deze week" aan. Aangepaste weken krijgen een dun lijntje onderaan. Op het overzicht vinkt één klik het volgende blokje af.</li>'
+          + '<li><b>Weekrooster:</b> elke voorbije lesweek waarin niet alle vakjes (' + allCk + ') afgevinkt of op niet van toepassing staan, telt als 1 week achter. Vrije weken tellen niet mee.</li>'
+          + '<li><b>Hoofdstukken:</b> een hoofdstuk dat je langer dan ' + si.openNa + ' dagen geleden startte, maar waarvan ' + openCk + ' nog niet allemaal afgevinkt zijn, telt als open.</li>'
+          + '<li><b>Status:</b> 1 week achter of 1 open hoofdstuk wordt oranje, 2 of meer wordt rood. Het slechtste van de twee telt.</li>'
+          + '<li><b>Voortgang %:</b> het aantal afgevinkte stappen gedeeld door alle stappen die van toepassing zijn. Hoofdstukken die je met ⊘ op "niet te kennen" zet, tellen nergens mee.</li>'
+          + '<li><b>Teller bij ' + lastCk + ':</b> met + tel je elke keer dat je een hoofdstuk opnieuw herhaalt. Rechts zie je hoe lang geleden de laatste keer was.</li>')
+      + '</ul></details></div>';
+    return h;
+  }
+
+  function vakPage(v, si){
+    const st = status(v, si), pr = progress(v, si.nc), id = esc(v.id), c = chs(v), nc = si.nc;
+    let h = '<div class="page" data-col style="' + colVars(v.kleur) + '"><div class="page-head"><div>'
+      + '<div class="vak-title"><span class="big-dot"></span><h1>' + esc(v.naam) + '</h1>' + (v.label ? '<span class="yr">' + esc(v.label) + '</span>' : '') + '</div>'
+      + '<p class="sub">' + esc(nowText(v, si) || T("Geef hieronder de hoofdstukken van dit vak in.", "Add this course's chapters below.")) + '</p></div>'
+      + '<span class="pill ' + st.cls + '">' + esc(st.label) + '</span></div>';
+
+    h += '<section class="panel' + (isFolded(v.id, "ch") ? ' folded' : '') + '" aria-labelledby="h-ch"><div class="panel-head">' + foldHead(v.id, "ch", "h-ch", T("Hoofdstukken", "Chapters"))
+      + (pr ? '<span class="aside mono">' + pr.pct + '% · ' + pr.done + '/' + pr.n + T(" klaar", " done") + (pr.skipped ? ' · ' + pr.skipped + T(" niet te kennen", " not required") : '') + '</span>' : '') + '</div>';
+    if(pr) h += '<div class="bar" role="progressbar" aria-valuenow="' + pr.pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + T("Voortgang", "Progress") + '"><span style="width:' + pr.pct + '%"></span></div>';
+    if(!c.length){
+      h += '<div class="mk"><div class="fld"><label for="cnt-' + id + '">' + T("Hoeveel hoofdstukken heeft dit vak?", "How many chapters does this course have?") + '</label><input class="inp" type="number" id="cnt-' + id + '" min="1" max="40" value="6" inputmode="numeric"></div>'
+        + '<button type="button" class="btn" id="mk-' + id + '" data-act="mkch" data-id="' + id + '">' + T("Maak aan", "Create") + '</button></div>'
+        + '<p class="hint">' + T('Daarna kun je elk hoofdstuk een naam geven, bijvoorbeeld "H3 Fasoren".', 'Then you can give each chapter a name, e.g. "Ch3 Phasors".') + '</p>';
+    } else {
+      h += '<div class="chs">';
+      c.forEach((ch, i) => {
+        const a = stepsOf(ch, nc), sk = !!ch.skip, od = sk ? 0 : openDays(ch, si), key = "ch:" + v.id + ":" + i, reps = ch.herhaald || 0;
+        let age = "";
+        if(sk) age = "";
+        else if(started(a) && !processed(a, si) && ch.gezienOp) age = od < 1 ? T("vandaag", "today") : od + " d open";
+        else if(isDone(a[nc-1]) && ch.laatstHerhaald){ const dh = daysSince(ch.laatstHerhaald); age = dh < 1 ? T("vandaag", "today") : dh + T(" d geleden", " d ago"); }
+        else if(allDone(a)) age = T("klaar", "done");
+        h += '<div class="ch-row' + (sk ? ' skip' : '') + '"><input type="text" class="ch-name" id="chn-' + id + '-' + i + '" value="' + esc(ch.naam) + '" data-inp="chname" data-id="' + id + '" data-i="' + i + '" aria-label="' + T("Naam hoofdstuk ", "Name of chapter ") + (i+1) + '">'
+          + '<div class="steps">';
+        if(sk){
+          h += '<span class="skip-l">' + T("Niet te kennen · telt niet mee", "Not required · doesn't count") + '</span>';
+        } else {
+          h += '<div class="stepper" role="group" aria-label="' + T("Stappen ", "Steps ") + esc(ch.naam) + '">';
+          si.checks.forEach((sn, sj) => {
+            h += '<button type="button" class="seg' + (isNA(a[sj]) ? ' na' : '') + '" id="st-' + id + '-' + i + '-' + sj + '" aria-pressed="' + isDone(a[sj]) + '" data-act="step" data-id="' + id + '" data-i="' + i + '" data-s="' + sj + '" title="' + esc(sn) + (isNA(a[sj]) ? T(" · niet van toepassing", " · not applicable") : '') + T(" · rechtsklik of lang indrukken: niet van toepassing", " · right-click or long-press: not applicable") + '"><span class="l">' + esc(sn) + '</span><span class="s">' + esc(shortLabel(sn)) + '</span></button>';
+          });
+          h += '</div>';
+        }
+        if(isDone(a[nc-1]) && !sk){
+          h += '<div class="rep" role="group" aria-label="' + T("Aantal keer herhaald", "Times reviewed") + '"><button type="button" class="rb" id="rm-' + id + '-' + i + '" data-act="rep" data-d="-1" data-id="' + id + '" data-i="' + i + '" aria-label="' + T("Eén keer minder", "One fewer") + '">−</button>'
+            + '<span class="rc mono" title="' + T("Aantal keer ", "Times ") + esc(si.checks[nc-1].toLowerCase()) + '">' + Math.max(1, reps) + '×</span>'
+            + '<button type="button" class="rb" id="rp-' + id + '-' + i + '" data-act="rep" data-d="1" data-id="' + id + '" data-i="' + i + '" aria-label="' + T("Nog eens " + esc(si.checks[nc-1].toLowerCase()), esc(si.checks[nc-1]) + " once more") + '">+</button></div>';
+        } else h += '<div class="rep off" aria-hidden="true"></div>';
+        const nkey = v.id + ":" + i, nOpen = openNotes.has(nkey), hasNote = !!(ch.notitie && ch.notitie.trim());
+        h += '</div><span class="age' + (od > si.openNa ? ' late' : '') + '">' + age + '</span>'
+          + '<button type="button" class="sk" id="sk-' + id + '-' + i + '" data-act="chskip" data-id="' + id + '" data-i="' + i + '" aria-pressed="' + sk + '" aria-label="' + (sk ? T("Toch te kennen: ", "Required after all: ") : T("Niet te kennen: ", "Not required: ")) + esc(ch.naam) + '" title="' + (sk ? T("Toch te kennen (telt weer mee)", "Required after all (counts again)") : T("Niet te kennen (telt niet mee in de voortgang)", "Not required (doesn't count toward progress)")) + '">'
+          + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></button>'
+          + '<button type="button" class="nb' + (hasNote ? ' has' : '') + '" id="nb-' + id + '-' + i + '" data-act="chnote" data-id="' + id + '" data-i="' + i + '" aria-expanded="' + nOpen + '" aria-label="' + (hasNote ? T("Notitie bij ", "Note for ") : T("Notitie toevoegen bij ", "Add note for ")) + esc(ch.naam) + '" title="' + (hasNote ? esc(ch.notitie.slice(0, 200)) : T("Notitie toevoegen", "Add note")) + '">'
+          + '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></button>'
+          + '<button type="button" class="del' + (armed === key ? ' armed' : '') + '" id="del-' + id + '-' + i + '" data-act="delch" data-id="' + id + '" data-i="' + i + '" aria-label="' + T("Verwijder ", "Delete ") + esc(ch.naam) + '">' + (armed === key ? T("Verwijderen?", "Delete?") : '×') + '</button>';
+        if(nOpen){
+          h += '<div class="ch-note"><div class="ch-note-head"><label for="chnt-' + id + '-' + i + '">' + T("Notities bij ", "Notes for ") + esc(ch.naam) + '</label><span id="chsaved-' + id + '-' + i + '">' + T("Opgeslagen", "Saved") + '</span></div>'
+            + '<div class="paper"><textarea rows="2" id="chnt-' + id + '-' + i + '" data-inp="chnote" data-id="' + id + '" data-i="' + i + '" placeholder="' + T("Wat snap je nog niet, welke oefeningen opnieuw, formules om te onthouden…", "What you don't get yet, exercises to redo, formulas to remember…") + '">' + esc(ch.notitie || "") + '</textarea></div></div>';
+        }
+        h += '</div>';
+      });
+      h += '</div><div class="row-btns"><button type="button" class="btn ghost" id="add-' + id + '" data-act="addch" data-id="' + id + '">' + T("+ Hoofdstuk toevoegen", "+ Add chapter") + '</button></div>';
+    }
+    h += '</section>';
+
+    let full = 0; si.weeks.forEach(w => { if(!w.vrij && weekDone(v, w.k, nc)) full++; });
+    h += '<section class="panel' + (isFolded(v.id, "wk") ? ' folded' : '') + '" aria-labelledby="h-wk"><div class="panel-head">' + foldHead(v.id, "wk", "h-wk", T("Weekrooster", "Weekly grid")) + '<span class="aside mono">' + full + '/' + si.total + T(" lesweken volledig", " weeks complete") + '</span></div>'
+      + '<div class="grid-scroll"><table class="grid"><thead><tr><th></th>';
+    si.weeks.forEach(w => {
+      const now = si.cur && si.cur.k === w.k;
+      h += '<th class="' + (now ? 'now' : '') + (w.vrij ? ' vrij' : '') + '"><span class="wl">' + (w.vrij ? T("Vrij", "Off") : 'Wk') + '</span><span class="wn mono">' + (w.vrij ? '–' : w.les) + '</span><span class="wd">' + fmt(w.start) + '</span></th>';
+    });
+    h += '</tr></thead><tbody>';
+    si.checks.forEach((cn, ci) => {
+      const cnt = baseCnt(v, ci);
+      h += '<tr><th scope="row"><span class="rl">' + esc(cn) + '<button type="button" class="cnt' + (cnt > 1 ? ' multi' : '') + '" id="wc-' + id + '-' + ci + '" data-act="cnt" data-id="' + id + '" data-ci="' + ci + '" aria-label="' + esc(cn) + ': ' + cnt + T(" per week, klik om te wijzigen", " per week, click to change") + '" title="' + T("Aantal keer per week (klik om te wijzigen)", "Times per week (click to change)") + '">×' + cnt + '</button></span></th>';
+      si.weeks.forEach(w => {
+        if(w.vrij){ h += '<td class="vrij" aria-label="' + T("Vrije week", "Week off") + '"></td>'; return; }
+        const sl = cellSlots(v, w.k, ci, nc), now = si.cur && si.cur.k === w.k, past = w.k < si.raw;
+        const ov = weekOverride(v, ci, w.k), mark = ov != null && ov !== baseCnt(v, ci) ? ' ov' : '';
+        h += '<td class="' + (now ? 'now' : '') + '"><div class="gslots' + mark + '">';
+        if(!sl.length){
+          h += '<button type="button" class="gc none" id="g-' + id + '-' + w.k + '-' + ci + '" aria-label="' + T("Lesweek ", "Week ") + w.les + ', ' + esc(cn) + T(": geen deze week", ": none this week") + '" title="' + T("Geen ", "No ") + esc(cn.toLowerCase()) + T(" deze week · rechtsklik of lang indrukken om aan te passen", " this week · right-click or long-press to change") + '" data-act="wk" data-id="' + id + '" data-k="' + w.k + '" data-ci="' + ci + '"><span></span></button>';
+        }
+        sl.forEach((x, s) => {
+          const on = isDone(x), na = isNA(x), nm = esc(cn) + (sl.length > 1 ? ' ' + (s+1) : '');
+          h += '<button type="button" class="gc' + (na ? ' na' : '') + (past && !on && !na ? ' missed' : '') + '" id="g-' + id + '-' + w.k + '-' + ci + (sl.length > 1 ? '-' + s : '') + '" aria-pressed="' + on + '" aria-label="' + T("Lesweek ", "Week ") + w.les + ', ' + nm + (na ? T(", niet van toepassing", ", not applicable") : '') + '" title="' + nm + ' · week ' + w.les + (na ? T(" · niet van toepassing", " · not applicable") : '') + T(" · rechtsklik of lang indrukken: n.v.t. of aantal deze week", " · right-click or long-press: n/a or times this week") + '" data-act="wk" data-id="' + id + '" data-k="' + w.k + '" data-ci="' + ci + '"' + (sl.length > 1 ? ' data-s="' + s + '"' : '') + '><span></span></button>';
+        });
+        h += '</div></td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div><p class="hint na-hint">' + T("Rechtsklik op een vakje (op je gsm: lang indrukken) voor niet van toepassing of het aantal colleges in díe week. Klik op ×1 naast de naam voor het standaardaantal per week.", "Right-click a box (on your phone: long-press) to mark it not applicable or to set the number of lectures in that particular week. Click ×1 next to the name for the default number per week.") + '</p></section>';
+
+    const noFold = isFolded(v.id, "no"), notePrev = (v.notitie || "").trim().split(/\n/)[0];
+    h += '<section class="panel' + (noFold ? ' folded' : '') + '" aria-labelledby="h-no" style="gap:6px"><div class="panel-head">' + foldHead(v.id, "no", "h-no", T("Notities", "Notes"))
+      + (noFold ? '<span class="aside note-prev">' + esc(notePrev ? (notePrev.length > 60 ? notePrev.slice(0, 60) + '…' : notePrev) : T("leeg", "empty")) + '</span>' : '<span class="saved" id="saved-' + id + '">' + T("Opgeslagen", "Saved") + '</span>') + '</div>'
+      + '<div class="paper"><textarea id="notes-' + id + '" data-inp="notes" data-id="' + id + '" aria-label="' + T("Notities ", "Notes ") + esc(v.naam) + '" placeholder="' + T("Wat moet je nog doen, wat snap je nog niet, wat zei de prof over het examen…", "What you still need to do, what you don't get yet, what the prof said about the exam…") + '">' + esc(v.notitie || "") + '</textarea></div></section>';
+    return h + '</div>';
+  }
+
+  // dichtklappen van blokken per vak (onthouden in deze browser)
+  const UI_KEY = "vakkenmeter-ui";
+  let folded = new Set();
+  try{ folded = new Set(JSON.parse(localStorage.getItem(UI_KEY) || "{}").folded || []); }catch(e){}
+  const isFolded = (vid, p) => folded.has(vid + ":" + p);
+  function toggleFold(key){
+    folded.has(key) ? folded.delete(key) : folded.add(key);
+    try{ localStorage.setItem(UI_KEY, JSON.stringify({folded: Array.from(folded)})); }catch(e){}
+  }
+  function foldHead(vid, p, hid, label){
+    const f = isFolded(vid, p);
+    return '<h2 id="' + hid + '"><button type="button" class="fold" id="fold-' + esc(vid) + '-' + p + '" data-act="fold" data-k="' + esc(vid) + ':' + p + '" aria-expanded="' + !f + '" title="' + (f ? T("Openklappen", "Expand") : T("Dichtklappen", "Collapse")) + '">'
+      + '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' + label + '</button></h2>';
+  }
+
+  function settings(s, si){
+    if(!s) return '<div class="page"><p class="sub">' + T("Geen semester gekozen.", "No semester selected.") + '</p></div>';
+    let h = '<div class="page"><div class="page-head"><div><h1>' + T("Instellingen", "Settings") + '</h1><p class="sub">' + T("Voor ", "For ") + '<b>' + esc(s.naam || T("dit semester", "this semester")) + '</b>' + T(", tenzij anders vermeld.", ", unless stated otherwise.") + '</p></div></div>';
+
+    h += '<section class="panel" aria-labelledby="h-sem"><h2 id="h-sem">Semester</h2><div class="form-grid">'
+      + '<div class="fld"><label for="set-naam">' + T("Naam", "Name") + '</label><input class="inp" type="text" id="set-naam" data-set="naam" value="' + esc(s.naam || "") + '"></div>'
+      + '<div class="fld"><label for="set-start">' + T("Eerste lesdag (maandag)", "First day of classes (Monday)") + '</label><input class="inp" type="date" id="set-start" data-set="start" value="' + esc(s.start || iso(si.start)) + '"></div>'
+      + '<div class="fld"><label for="set-weken">' + T("Aantal weken, vakantie inbegrepen", "Number of weeks, including breaks") + '</label><input class="inp" type="number" id="set-weken" data-set="weken" min="1" max="30" value="' + si.n + '" inputmode="numeric"></div>'
+      + '<div class="fld"><label for="set-open">' + T("Hoofdstuk telt als open na (dagen)", "Chapter counts as open after (days)") + '</label><input class="inp" type="number" id="set-open" data-set="openNa" min="1" max="60" value="' + si.openNa + '" inputmode="numeric"></div>'
+      + '</div><div class="fld"><span class="lbl">' + T("Vrije weken: tik een week aan als er geen les is (vakantie). Die weken tellen niet mee.", "Weeks off: tap a week without classes (holidays). Those weeks don't count.") + '</span><div class="weekpick">';
+    si.weeks.forEach(w => {
+      h += '<button type="button" class="wp" id="wp-' + w.k + '" aria-pressed="' + w.vrij + '" data-act="togvrij" data-k="' + w.k + '"><b>' + (w.vrij ? T("vrij", "off") : 'wk ' + w.les) + '</b>' + fmt(w.start) + '</button>';
+    });
+    h += '</div></div><p class="hint">' + T("Verander je de startdatum achteraf, dan schuiven je vinkjes mee met de weken.", "If you change the start date later, your ticks move along with the weeks.") + '</p></section>';
+
+    h += '<section class="panel" aria-labelledby="h-vak"><div class="panel-head"><h2 id="h-vak">' + T("Vakken", "Courses") + '</h2><span class="aside">' + vakken.length + T(" vakken", " courses") + '</span></div><div class="vrows">';
+    vakken.forEach((v, i) => {
+      const id = esc(v.id), key = "vdel:" + v.id;
+      h += '<div class="vrow" data-col style="' + colVars(v.kleur) + '">'
+        + '<div class="fld v-name"><label for="vn-' + id + '">' + T("Naam", "Name") + '</label><input class="inp" type="text" id="vn-' + id + '" data-inp="vname" data-id="' + id + '" value="' + esc(v.naam) + '"></div>'
+        + '<div class="fld v-label"><label for="vl-' + id + '">Label</label><input class="inp" type="text" id="vl-' + id + '" data-inp="vlabel" data-id="' + id + '" value="' + esc(v.label || "") + '" placeholder="' + T("bv. 1Ba", "e.g. Year 1") + '" maxlength="12"></div>'
+        + '<div class="v-btns"><button type="button" class="icon" id="vu-' + id + '" data-act="vmove" data-id="' + id + '" data-d="-1" aria-label="' + T("Omhoog", "Move up") + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+        + '<button type="button" class="icon" id="vd-' + id + '" data-act="vmove" data-id="' + id + '" data-d="1" aria-label="' + T("Omlaag", "Move down") + '"' + (i === vakken.length-1 ? ' disabled' : '') + '>↓</button>'
+        + '<button type="button" class="del' + (armed === key ? ' armed' : '') + '" id="vx-' + id + '" data-act="vdel" data-id="' + id + '" aria-label="' + T("Verwijder ", "Delete ") + esc(v.naam) + '">' + (armed === key ? T("Alles wissen?", "Delete everything?") : '×') + '</button></div>'
+        + '<div class="pal" role="group" aria-label="' + T("Kleur", "Colour") + '">';
+      PALETTE.forEach((p, k) => {
+        h += '<button type="button" class="pc" data-col style="' + colVars(k) + '" id="pc-' + id + '-' + k + '" aria-pressed="' + ((v.kleur|0) === k) + '" aria-label="' + T("Kleur ", "Colour ") + (lang === "en" ? COLOR_NAMES_EN : COLOR_NAMES)[k] + '" data-act="vcolor" data-id="' + id + '" data-c="' + k + '"></button>';
+      });
+      h += '</div></div>';
+    });
+    h += '</div><div class="row-btns"><button type="button" class="btn ghost" id="vadd" data-act="vadd">' + T("+ Vak toevoegen", "+ Add course") + '</button></div></section>';
+
+    h += '<section class="panel" aria-labelledby="h-ck"><div class="panel-head"><h2 id="h-ck">Checks</h2><span class="aside">' + si.nc + T(" van max. ", " of max. ") + MAX_CHECKS + '</span></div><div class="cklist">';
+    si.checks.forEach((c, i) => {
+      const key = "ckdel:" + i;
+      h += '<div class="ckrow"><span class="cknum mono">' + (i+1) + '</span><input class="inp" type="text" id="ck-' + i + '" data-set="check" data-i="' + i + '" value="' + esc(c) + '" maxlength="18" aria-label="' + T("Naam stap ", "Name of step ") + (i+1) + '">'
+        + '<button type="button" class="icon" id="cku-' + i + '" data-act="ckmove" data-i="' + i + '" data-d="-1" aria-label="' + T("Stap omhoog", "Move step up") + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+        + '<button type="button" class="icon" id="ckd-' + i + '" data-act="ckmove" data-i="' + i + '" data-d="1" aria-label="' + T("Stap omlaag", "Move step down") + '"' + (i === si.nc-1 ? ' disabled' : '') + '>↓</button>'
+        + '<button type="button" class="del' + (armed === key ? ' armed' : '') + '" id="ckx-' + i + '" data-act="ckdel" data-i="' + i + '" aria-label="' + T("Verwijder stap ", "Delete step ") + esc(c) + '"' + (si.nc <= 1 ? ' disabled' : '') + '>' + (armed === key ? T("Vinkjes wissen?", "Clear ticks?") : '×') + '</button></div>';
+    });
+    h += '</div><div class="row-btns"><button type="button" class="btn ghost" id="ckadd" data-act="ckadd"' + (si.nc >= MAX_CHECKS ? ' disabled' : '') + '>' + T("+ Check toevoegen", "+ Add check") + '</button></div>'
+      + '<p class="hint">' + T("Dezelfde stappen gelden voor het weekrooster en voor de hoofdstukken, in deze volgorde. De laatste stap krijgt per hoofdstuk een teller. Een nieuwe check komt vóór de laatste stap; verplaats hem met de pijltjes. Verwijder je een stap, dan verdwijnen de vinkjes van die stap in dit semester.", "The same steps apply to the weekly grid and to the chapters, in this order. The last step gets a counter per chapter. A new check goes before the last step; move it with the arrows. If you delete a step, its ticks in this semester are removed too.") + '</p></section>';
+
+    h += '<section class="panel" aria-labelledby="h-ss"><h2 id="h-ss">Semesters</h2><div>';
+    semesters.forEach(x => {
+      const xi = semInfo(x), key = "semdel:" + x.id, isA = x.id === activeId;
+      h += '<div class="semrow"><div><div>' + esc(x.naam || "Semester") + (isA ? ' <span class="badge-now">' + T("· actief", "· active") + '</span>' : '') + '</div><div class="meta">' + fmt(xi.start) + ' ' + xi.start.getFullYear() + ' · ' + xi.n + T(" weken", " weeks") + '</div></div><div class="row-btns">'
+        + (isA ? '' : '<button type="button" class="btn ghost" id="so-' + esc(x.id) + '" data-act="semopen" data-s="' + esc(x.id) + '">' + T("Openen", "Open") + '</button>')
+        + '<button type="button" class="del' + (armed === key ? ' armed' : '') + '" id="sx-' + esc(x.id) + '" data-act="semdel" data-s="' + esc(x.id) + '" aria-label="' + T("Verwijder ", "Delete ") + esc(x.naam || "semester") + '">' + (armed === key ? T("Semester wissen?", "Delete semester?") : '×') + '</button></div></div>';
+    });
+    const nextStart = new Date(si.start.getTime() + si.n*7*DAY + 5*7*DAY);
+    h += '</div><h2 style="font-size:.95rem; margin-top:6px">' + T("Nieuw semester", "New semester") + '</h2><div class="form-grid">'
+      + '<div class="fld"><label for="ns-naam">' + T("Naam", "Name") + '</label><input class="inp" type="text" id="ns-naam" placeholder="Semester 2 · 2026–2027"></div>'
+      + '<div class="fld"><label for="ns-start">' + T("Eerste lesdag (maandag)", "First day of classes (Monday)") + '</label><input class="inp" type="date" id="ns-start" value="' + iso(mondayOf(nextStart)) + '"></div>'
+      + '<div class="fld"><label for="ns-weken">' + T("Aantal weken, vakantie inbegrepen", "Number of weeks, including breaks") + '</label><input class="inp" type="number" id="ns-weken" min="1" max="30" value="14" inputmode="numeric"></div>'
+      + '</div><label class="checkline"><input type="checkbox" id="ns-copy"> ' + T("Vakken van dit semester overnemen (zonder vinkjes en hoofdstukken)", "Copy this semester's courses (without ticks and chapters)") + '</label>'
+      + '<div class="row-btns"><button type="button" class="btn" id="ns-go" data-act="semnew">' + T("Semester aanmaken", "Create semester") + '</button></div>'
+      + '<p class="hint">' + T("Je oude semesters blijven bewaard. Je wisselt bovenaan in de paarse balk.", "Your old semesters are kept. Switch between them in the purple bar at the top.") + '</p></section>';
+
+    h += '<section class="panel" aria-labelledby="h-bk"><h2 id="h-bk">' + T("Back-up", "Backup") + '</h2>'
+      + '<p class="hint">' + esc(indicator()) + T(". Je gegevens staan alleen op dit toestel. Download af en toe een back-up, en gebruik die om alles over te zetten naar een ander toestel.", ". Your data is only stored on this device. Download a backup now and then, and use it to move everything to another device.") + '</p>'
+      + '<div class="row-btns"><button type="button" class="btn ghost" id="expfile" data-act="expfile">' + T("Download back-up", "Download backup") + '</button><button type="button" class="btn ghost" id="impfile2" data-act="impfile">' + T("Back-upbestand terugzetten", "Restore backup file") + '</button><button type="button" class="btn ghost" id="exp" data-act="exp">' + T("Kopieer als tekst", "Copy as text") + '</button></div>'
+      + (exportText ? '<div class="fld"><label for="exp-out">' + T("Je back-up (selecteer alles en kopieer als het automatisch kopiëren niet lukte)", "Your backup (select all and copy if automatic copying didn't work)") + '</label><textarea class="inp code" id="exp-out" readonly>' + esc(exportText) + '</textarea></div>' : '')
+      + '<div class="fld"><label for="imp-in">' + T("Of plak een back-up als tekst", "Or paste a backup as text") + '</label><textarea class="inp code" id="imp-in" placeholder="{&quot;app&quot;:&quot;ontrack&quot;, …}"></textarea></div>'
+      + '<div class="row-btns"><button type="button" class="btn ghost" id="imp" data-act="imp">' + T("Zet terug", "Restore") + '</button><span class="hint">' + T("Items met dezelfde naam worden overschreven, de rest blijft staan.", "Items with the same name are overwritten, the rest stays.") + '</span></div></section>';
+    return h + '</div>';
+  }
+
+  /* ---------- actions ---------- */
+  /* ---------- back-up terugzetten ---------- */
+  function importBackup(text){
+    let data;
+    try{ data = JSON.parse(text); }catch(err){ toast(T("Dit is geen geldige back-up", "This isn't a valid backup")); return Promise.resolve(0); }
+    const docs = data && data.docs;
+    const okPath = /^(config\/app|semesters\/[A-Za-z0-9_\-]+|semesters\/[A-Za-z0-9_\-]+\/vakken\/[A-Za-z0-9_\-]+)$/;
+    if(!docs || typeof docs !== "object"){ toast(T("Dit is geen geldige back-up", "This isn't a valid backup")); return Promise.resolve(0); }
+    const entries = Object.entries(docs).filter(([k, v]) => okPath.test(k) && v && typeof v === "object" && !Array.isArray(v)).slice(0, 1000);
+    if(!entries.length){ toast(T("Geen gegevens gevonden in deze back-up", "No data found in this backup")); return Promise.resolve(0); }
+    const rank = k => k === "config/app" ? 2 : (k.split("/").length === 2 ? 0 : 1);
+    entries.sort((a, b) => rank(a[0]) - rank(b[0]));
+    return entries.reduce((p, [k, v]) => p.then(() => put(k, v)), Promise.resolve())
+      .then(() => { view = "overzicht"; render(true); toast(entries.length + T(" items teruggezet", " items restored")); return entries.length; }, () => { toast(T("Terugzetten mislukt", "Restore failed")); return 0; });
+  }
+  document.addEventListener("change", e => {
+    if(e.target.id !== "imp-file" || !e.target.files || !e.target.files[0]) return;
+    const r = new FileReader();
+    r.onload = () => importBackup(String(r.result || ""));
+    r.onerror = () => toast(T("Bestand lezen lukte niet", "Couldn't read the file"));
+    r.readAsText(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  /* ---------- zijbalk: volgorde, menu, slepen ---------- */
+  let rmenuId = null, dragId = null;
+  function moveVak(id, to){
+    const i = vakken.findIndex(x => x.id === id); if(i < 0) return;
+    to = clamp(to, 0, vakken.length - 1); if(to === i) return;
+    const order = vakken.slice(); const [mv] = order.splice(i, 1); order.splice(to, 0, mv);
+    order.forEach((x, n) => { if(x.volgorde !== n + 1){ x.volgorde = n + 1; upd(vPath(x.id), {volgorde: n + 1}); } });
+    vakken = order; render(true); if(rmenuId) drawRmenu();
+  }
+  function openRmenu(id){ rmenuId = id; render(true); drawRmenu(); }
+  function closeRmenu(){ if(!rmenuId) return; rmenuId = null; const m = document.getElementById("rmenu"); if(m) m.hidden = true; const b = document.querySelector('.rmore[aria-expanded="true"]'); if(b) b.setAttribute("aria-expanded", "false"); }
+  function drawRmenu(){
+    const m = document.getElementById("rmenu"), v = vk(rmenuId), a = document.getElementById("rmore-" + rmenuId);
+    if(!v || !a){ closeRmenu(); return; }
+    const i = vakken.indexOf(v);
+    m.innerHTML = '<div class="pop-h">' + esc(v.naam) + '</div>'
+      + '<button type="button" class="pop-b" role="menuitem" id="rm-set" data-act="rm-set" data-id="' + esc(v.id) + '">' + T("Instellingen van dit vak", "Course settings") + '</button>'
+      + '<button type="button" class="pop-b" role="menuitem" id="rm-up" data-act="rm-up" data-id="' + esc(v.id) + '"' + (i === 0 ? ' disabled' : '') + '>' + T("Omhoog", "Move up") + '</button>'
+      + '<button type="button" class="pop-b" role="menuitem" id="rm-down" data-act="rm-down" data-id="' + esc(v.id) + '"' + (i === vakken.length - 1 ? ' disabled' : '') + '>' + T("Omlaag", "Move down") + '</button>'
+      + '<div class="pop-note">' + T("Op je laptop kun je een vak ook verslepen.", "On a laptop you can also drag a course.") + '</div>';
+    m.hidden = false;
+    const r = a.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    let x = r.right - mw, y = r.bottom + 4;
+    if(window.innerWidth > 760) x = r.right + 6, y = r.top - 4;
+    if(y + mh > window.innerHeight - 8) y = Math.max(8, r.top - mh - 4);
+    x = Math.max(8, Math.min(x, window.innerWidth - mw - 8));
+    m.style.left = x + "px"; m.style.top = y + "px";
+  }
+  function goVakSettings(id){
+    closeRmenu(); go("instellingen");
+    setTimeout(() => {
+      const inp = document.getElementById("vn-" + id); if(!inp) return;
+      const row = inp.closest(".vrow");
+      row.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+      row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1600);
+      try{ inp.focus({preventScroll: true}); }catch(e){}
+    }, 30);
+  }
+  document.addEventListener("pointerdown", e => { if(rmenuId && !e.target.closest("#rmenu") && !e.target.closest(".rmore")) closeRmenu(); }, true);
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && rmenuId){ const b = document.getElementById("rmore-" + rmenuId); closeRmenu(); if(b) b.focus(); } });
+  window.addEventListener("resize", () => closeRmenu());
+  document.addEventListener("scroll", () => { if(rmenuId) drawRmenu(); }, true);
+  // slepen (muis)
+  const clearDrop = () => document.querySelectorAll(".ritem.drop-before,.ritem.drop-after,.ritem.dragging").forEach(el => el.classList.remove("drop-before", "drop-after", "dragging"));
+  document.addEventListener("dragstart", e => {
+    const it = e.target.closest && e.target.closest(".ritem"); if(!it) return;
+    dragId = it.dataset.drag; closeRmenu(); it.classList.add("dragging");
+    try{ e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId); }catch(_){}
+  });
+  document.addEventListener("dragover", e => {
+    if(!dragId) return;
+    const it = e.target.closest && e.target.closest(".ritem"); if(!it) return;
+    e.preventDefault();
+    const r = it.getBoundingClientRect(), horiz = window.innerWidth <= 760;
+    const before = horiz ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
+    document.querySelectorAll(".ritem.drop-before,.ritem.drop-after").forEach(el => { if(el !== it) el.classList.remove("drop-before", "drop-after"); });
+    it.classList.toggle("drop-before", before); it.classList.toggle("drop-after", !before);
+  });
+  document.addEventListener("drop", e => {
+    if(!dragId) return;
+    const it = e.target.closest && e.target.closest(".ritem"); if(!it){ clearDrop(); dragId = null; return; }
+    e.preventDefault();
+    const before = it.classList.contains("drop-before"), from = vakken.findIndex(x => x.id === dragId);
+    let to = vakken.findIndex(x => x.id === it.dataset.drag) + (before ? 0 : 1);
+    if(from < to) to--;
+    const id = dragId; dragId = null; clearDrop(); moveVak(id, to);
+  });
+  document.addEventListener("dragend", () => { dragId = null; clearDrop(); });
+
+  function go(to){
+    view = to; armed = null;
+    try{ history.replaceState(null, "", "#" + to); }catch(e){}
+    render(true);
+    document.getElementById("main").scrollIntoView({block: "nearest"});
+  }
+  function setVak(v, patch){ Object.assign(v, patch); render(true); return upd(vPath(v.id), patch); }
+  function setSem(patch){ const s = activeSem(); if(!s) return; Object.assign(s, patch); render(true); return upd(sPath(s.id), patch); }
+  // klik: gedaan <-> nog te doen (een n.v.t.-vakje wordt gedaan)
+  // rechtsklik / lang indrukken: niet van toepassing <-> nog te doen
+  function setCell(b, toggleNA){
+    const v = vk(b.dataset.id); if(!v) return;
+    const NC = semInfo(activeSem()).nc;
+    const next = x => toggleNA ? (isNA(x) ? false : NA) : (isDone(x) ? false : true);
+    if(b.dataset.act === "wk"){
+      const k = +b.dataset.k, ci = +b.dataset.ci, n = cntOf(v, ci, k);
+      if(n === 0){ if(b.classList.contains("gc")) openPop(b); else toast(T("Geen ", "No ") + semInfo(activeSem()).checks[ci].toLowerCase() + T(" deze week", " this week")); return; }
+      const arr = weekRaw(v, k, NC); let sl = slotsOf(arr[ci], n);
+      if(b.dataset.s != null && b.dataset.s !== "") sl[+b.dataset.s] = next(sl[+b.dataset.s]);   // één blokje
+      else if(n === 1) sl[0] = next(sl[0]);
+      else if(toggleNA) sl = sl.every(isNA) ? sl.map(() => false) : sl.map(() => NA);            // hele vakje n.v.t.
+      else { const f = sl.indexOf(false); if(f >= 0) sl[f] = true; else sl = sl.map(x => isDone(x) ? false : x); } // volgende afvinken
+      arr[ci] = packSlots(sl);
+      v.checks = Object.assign({}, v.checks, {["w"+k]: arr});
+      render(true); upd(vPath(v.id), {checks: {["w"+k]: arr}});
+    } else if(b.dataset.act === "step"){
+      const i = +b.dataset.i, sj = +b.dataset.s;
+      const arr = chs(v).map(x => Object.assign({}, x)); const ch = arr[i]; if(!ch) return;
+      const a = stepsOf(ch, NC);
+      a[sj] = next(a[sj]);
+      ch.klaar = a; delete ch.stap;
+      if(started(a) && !ch.gezienOp) ch.gezienOp = iso(today);
+      if(!started(a)) ch.gezienOp = null;
+      if(sj === NC - 1 && isDone(a[sj])){ ch.herhaald = Math.max(1, ch.herhaald || 0); ch.laatstHerhaald = iso(today); }
+      setVak(v, {hoofdstukken: arr});
+    }
+  }
+  let suppressClickUntil = 0, lpFired = 0, lpTimer = null;
+  const naTarget = e => { const b = e.target.closest && e.target.closest('[data-act="wk"],[data-act="step"]'); return b && !b.disabled ? b : null; };
+  function doNA(b, touch){
+    if(touch){
+      lpFired = Date.now(); suppressClickUntil = Date.now() + 700;   // de klik die op lang indrukken volgt negeren
+      try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    }
+    if(b.classList.contains("gc")) openPop(b);   // weekrooster: klein menu (n.v.t. + aantal deze week)
+    else setCell(b, true);                        // hoofdstukken en overzicht: meteen n.v.t.
+  }
+
+  /* ---------- mini-menu weekrooster ---------- */
+  let pop = null;   // {id, k, ci, s}
+  function openPop(b){ pop = {id: b.dataset.id, k: +b.dataset.k, ci: +b.dataset.ci, s: (b.dataset.s != null && b.dataset.s !== "") ? +b.dataset.s : null}; drawPop(); }
+  function closePop(){ pop = null; const el = document.getElementById("pop"); if(el) el.hidden = true; }
+  function popAnchor(){
+    if(!pop) return null;
+    const base = "g-" + pop.id + "-" + pop.k + "-" + pop.ci;
+    return document.getElementById(pop.s != null ? base + "-" + pop.s : base) || document.getElementById(base) || document.getElementById(base + "-0");
+  }
+  function drawPop(){
+    const el = document.getElementById("pop"); if(!pop){ el.hidden = true; return; }
+    const v = vk(pop.id), s = activeSem(); if(!v || !s){ closePop(); return; }
+    const si = semInfo(s), cn = si.checks[pop.ci], n = cntOf(v, pop.ci, pop.k), ov = weekOverride(v, pop.ci, pop.k);
+    const w = si.weeks[pop.k - 1]; if(!w){ closePop(); return; }
+    if(pop.s != null && pop.s >= n) pop.s = n > 1 ? n - 1 : null;
+    const sl = cellSlots(v, pop.k, pop.ci, si.nc);
+    const target = n === 0 ? null : (pop.s != null ? sl[pop.s] : (n === 1 ? sl[0] : null));
+    const allNA = n > 0 && sl.every(isNA);
+    let h = '<div class="pop-h">' + esc(cn) + (n > 1 && pop.s != null ? ' ' + (pop.s + 1) : '') + ' · week ' + w.les + '</div>';
+    if(n > 0){
+      const isNa = target != null ? isNA(target) : allNA;
+      h += '<button type="button" class="pop-b" id="pop-na" data-act="popna">' + (isNa ? T("Toch van toepassing", "Applicable after all") : T("Niet van toepassing", "Not applicable")) + '</button>';
+    }
+    h += '<div class="pop-row"><span>' + T("Aantal deze week", "Times this week") + '</span><span class="pop-step"><button type="button" class="rb" id="pop-min" data-act="popcnt" data-d="-1" aria-label="' + T("Eén minder", "One fewer") + '"' + (n <= 0 ? ' disabled' : '') + '>−</button>'
+      + '<span class="mono pop-n">' + n + '</span><button type="button" class="rb" id="pop-plus" data-act="popcnt" data-d="1" aria-label="' + T("Eén meer", "One more") + '"' + (n >= 6 ? ' disabled' : '') + '>+</button></span></div>';
+    if(ov != null) h += '<button type="button" class="pop-b sub" id="pop-reset" data-act="popreset">' + T("Standaard (×" + baseCnt(v, pop.ci) + ") gebruiken", "Use default (×" + baseCnt(v, pop.ci) + ")") + '</button>';
+    else h += '<div class="pop-note">' + T("Standaard ×", "Default ×") + baseCnt(v, pop.ci) + ' per week</div>';
+    el.innerHTML = h; el.hidden = false;
+    const a = popAnchor(); if(!a){ closePop(); return; }
+    const r = a.getBoundingClientRect(), pw = el.offsetWidth, ph = el.offsetHeight;
+    let x = r.left + r.width / 2 - pw / 2, y = r.bottom + 6;
+    if(y + ph > window.innerHeight - 8) y = r.top - ph - 6;
+    x = Math.max(8, Math.min(x, window.innerWidth - pw - 8)); y = Math.max(8, y);
+    el.style.left = x + "px"; el.style.top = y + "px";
+  }
+  function setOverride(v, ci, k, n){
+    const NC = semInfo(activeSem()).nc, key = "w" + k;
+    const cur = (v.perWeek && v.perWeek[key]) ? v.perWeek[key].slice(0, NC) : [];
+    while(cur.length < NC) cur.push(null);
+    cur[ci] = n;
+    const perWeek = Object.assign({}, v.perWeek, {[key]: cur});
+    v.perWeek = perWeek;
+    render(true); drawPop();
+    upd(vPath(v.id), {perWeek: {[key]: cur}});
+  }
+  function popAction(act, b){
+    if(!pop) return;
+    const v = vk(pop.id); if(!v){ closePop(); return; }
+    const n = cntOf(v, pop.ci, pop.k);
+    if(act === "popna"){
+      const a = popAnchor();
+      if(n > 1 && pop.s == null){ // hele vakje
+        const NC = semInfo(activeSem()).nc, arr = weekRaw(v, pop.k, NC); let sl = slotsOf(arr[pop.ci], n);
+        sl = sl.every(isNA) ? sl.map(() => false) : sl.map(() => NA);
+        arr[pop.ci] = packSlots(sl); v.checks = Object.assign({}, v.checks, {["w"+pop.k]: arr});
+        render(true); upd(vPath(v.id), {checks: {["w"+pop.k]: arr}});
+      } else if(a) setCell(a, true);
+      closePop();
+    } else if(act === "popcnt"){
+      setOverride(v, pop.ci, pop.k, clamp(n + (+b.dataset.d), 0, 6));
+    } else if(act === "popreset"){
+      setOverride(v, pop.ci, pop.k, null);
+    }
+  }
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && pop) closePop(); });
+  window.addEventListener("resize", () => { if(pop) closePop(); });
+  document.addEventListener("scroll", () => { if(pop) drawPop(); }, true);
+  document.addEventListener("pointerdown", e => { if(pop && !e.target.closest("#pop")) closePop(); }, true);
+  document.addEventListener("contextmenu", e => {
+    const b = naTarget(e); if(!b) return;
+    e.preventDefault();
+    if(Date.now() - lpFired < 900) return;           // Android stuurt na lang indrukken ook nog een contextmenu
+    doNA(b, false);
+  });
+  document.addEventListener("pointerdown", e => {
+    if(e.pointerType !== "touch") return;
+    const b = naTarget(e); if(!b) return;
+    clearTimeout(lpTimer);
+    const x0 = e.clientX, y0 = e.clientY;
+    const cancel = () => { clearTimeout(lpTimer); document.removeEventListener("pointermove", mv, true); };
+    const mv = ev => { if(Math.abs(ev.clientX - x0) > 10 || Math.abs(ev.clientY - y0) > 10) cancel(); };
+    document.addEventListener("pointermove", mv, true);
+    document.addEventListener("pointerup", cancel, {capture: true, once: true});
+    document.addEventListener("pointercancel", cancel, {capture: true, once: true});
+    lpTimer = setTimeout(() => { cancel(); doNA(b, true); }, 480);
+  }, true);
+  // order[j] = oude positie van nieuwe stap j, of -1 voor een nieuwe stap
+  function remapChecks(newChecks, order){
+    const s = activeSem(); if(!s) return;
+    const oldN = semInfo(s).nc;
+    vakken.forEach(v => {
+      const oldCnt = []; for(let i = 0; i < oldN; i++) oldCnt.push(baseCnt(v, i));
+      const checks = {};
+      Object.keys(v.checks || {}).forEach(key => {
+        const k = +key.slice(1), a = weekRaw(v, k, oldN);
+        const wasDone = oldCnt.every((_, i) => cellOk(v, k, i, oldN)) && a.some((c, i) => slotsOf(c, cntOf(v, i, k)).some(isDone));
+        checks[key] = order.map(o => o >= 0 ? a[o] : wasDone);
+      });
+      const perWeek = {};
+      Object.keys(v.perWeek || {}).forEach(key => { const pw = v.perWeek[key] || []; perWeek[key] = order.map(o => o >= 0 && pw[o] != null ? pw[o] : null); });
+      v.perWeek = perWeek;
+      const hs = chs(v).map(h => {
+        const c = Object.assign({}, h), a = stepsOf(h, oldN), fin = a.some(isDone) && a.every(okCell);
+        c.klaar = order.map(o => o >= 0 ? a[o] : fin); delete c.stap; return c;
+      });
+      const aantal = order.map(o => o >= 0 ? oldCnt[o] : 1);
+      v.checks = checks; v.hoofdstukken = hs; v.aantal = aantal;
+      upd(vPath(v.id), {checks, hoofdstukken: hs, aantal, perWeek});
+    });
+    setSem({checks: newChecks});
+  }
+  function setActive(id){ config = {actief: id}; activeId = null; pickActive(); render(true); return put("config/app", {actief: id}); }
+
+  function createSemester(o){
+    const id = uid("s");
+    const base = activeSem();
+    const doc = {naam: o.naam, start: o.start, weken: o.weken, vrij: [], checks: base ? semInfo(base).stored : DEFAULT_CHECKS.slice(), openNa: base ? semInfo(base).openNa : 7, gemaakt: iso(today)};
+    const jobs = [put(sPath(id), doc)];
+    o.vakken.forEach((vv, i) => {
+      jobs.push(put("semesters/" + id + "/vakken/" + uid("v") + i, {naam: vv.naam, label: vv.label || "", kleur: vv.kleur == null ? i % PALETTE.length : vv.kleur, volgorde: i + 1, checks: {}, hoofdstukken: [], notitie: ""}));
+    });
+    return Promise.all(jobs).then(() => { view = "overzicht"; return setActive(id); }).then(() => toast(T("Semester aangemaakt", "Semester created")));
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
+    const act = b.dataset.act;
+    if(act === "lang"){ setLang(b.dataset.l); return; }
+    if(act === "popna" || act === "popcnt" || act === "popreset"){ popAction(act, b); return; }
+    if(act === "rmenu"){ rmenuId === b.dataset.id ? closeRmenu() : openRmenu(b.dataset.id); return; }
+    if(act === "rm-set"){ goVakSettings(b.dataset.id); return; }
+    if(act === "rm-up" || act === "rm-down"){ const i = vakken.findIndex(x => x.id === b.dataset.id); moveVak(b.dataset.id, i + (act === "rm-up" ? -1 : 1)); return; }
+    if(act === "railadd"){ closeRmenu(); go("instellingen"); setTimeout(() => { const a = document.getElementById("vadd"); if(a) a.click(); }, 30); return; }
+    if(act === "nav") closeRmenu();
+    if(act === "fold"){
+      const k = b.dataset.k;
+      if(k.endsWith(":no")){ const vid = k.slice(0, -3); if(noteTimers[vid]) saveNotes(vid); }
+      toggleFold(k); render(true); return;
+    }
+    const keep = (act === "delch" || act === "vdel" || act === "semdel" || act === "ckdel");
+    if(!keep) armed = null;
+
+    if(act === "nav"){ go(b.dataset.view); return; }
+
+    if(act === "welcome"){
+      const naam = document.getElementById("w-naam").value.trim() || "Semester " + today.getFullYear();
+      const start = document.getElementById("w-start").value || iso(mondayOf(today));
+      const weken = clamp(Math.round(Number(document.getElementById("w-weken").value) || 13), 1, 30);
+      const lines = document.getElementById("w-vakken").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 40);
+      createSemester({naam, start, weken, vakken: lines.map(n => ({naam: n}))});
+      return;
+    }
+    if(act === "semnew"){
+      const naam = document.getElementById("ns-naam").value.trim() || T("Nieuw semester", "New semester");
+      const start = document.getElementById("ns-start").value || iso(mondayOf(today));
+      const weken = clamp(Math.round(Number(document.getElementById("ns-weken").value) || 13), 1, 30);
+      const copy = document.getElementById("ns-copy").checked;
+      createSemester({naam, start, weken, vakken: copy ? vakken.map(v => ({naam: v.naam, label: v.label, kleur: v.kleur})) : []});
+      return;
+    }
+    if(act === "semopen"){ view = "overzicht"; setActive(b.dataset.s); return; }
+    if(act === "semdel"){
+      const sid = b.dataset.s, key = "semdel:" + sid;
+      if(armed !== key){ armed = key; render(true); return; }
+      armed = null;
+      store.list("semesters/" + sid + "/vakken").then(list => Promise.all(list.map(x => rm("semesters/" + sid + "/vakken/" + x.id)))).then(() => rm(sPath(sid))).then(() => {
+        semesters = semesters.filter(x => x.id !== sid);
+        if(sid === activeId){ const next = semesters[0]; if(next) setActive(next.id); else { activeId = null; subVakken(); rm("config/app"); } }
+        render(true); toast(T("Semester gewist", "Semester deleted"));
+      });
+      return;
+    }
+    if(act === "togvrij"){
+      const s = activeSem(); if(!s) return;
+      const k = +b.dataset.k; const set = new Set(Array.isArray(s.vrij) ? s.vrij : []);
+      set.has(k) ? set.delete(k) : set.add(k);
+      setSem({vrij: Array.from(set).sort((a,b) => a-b)});
+      return;
+    }
+    if(act === "ckadd" || act === "ckdel" || act === "ckmove"){
+      const s = activeSem(); if(!s) return;
+      const si0 = semInfo(s), cks = si0.stored.slice(), i = +b.dataset.i;
+      if(act === "ckadd"){
+        if(cks.length >= MAX_CHECKS) return;
+        // nieuwe stap komt vóór de laatste stap; afgewerkte weken en hoofdstukken blijven afgewerkt
+        const p = cks.length >= 2 ? cks.length - 1 : cks.length;
+        const nx = cks.slice(); nx.splice(p, 0, T("Nieuwe stap", "New step"));
+        const order = cks.map((_, j) => j); order.splice(p, 0, -1);
+        remapChecks(nx, order);
+        setTimeout(() => { const el = document.getElementById("ck-" + p); if(el){ el.focus(); el.select(); } }, 0);
+      } else if(act === "ckdel"){
+        if(cks.length <= 1) return;
+        const key = "ckdel:" + i;
+        if(armed !== key){ armed = key; render(true); return; }
+        armed = null;
+        const name = si0.checks[i];
+        remapChecks(cks.filter((_, j) => j !== i), cks.map((_, j) => j).filter(j => j !== i));
+        toast(T('Stap "', 'Step "') + name + T('" verwijderd', '" removed'));
+      } else {
+        const j = i + (+b.dataset.d); if(j < 0 || j >= cks.length) return;
+        const nx = cks.slice(); const t = nx[i]; nx[i] = nx[j]; nx[j] = t;
+        const order = cks.map((_, q) => q); order[i] = j; order[j] = i;
+        remapChecks(nx, order);
+      }
+      return;
+    }
+    if(act === "vadd"){
+      const id = uid("v"); const max = vakken.reduce((a, v) => Math.max(a, v.volgorde || 0), 0);
+      const doc = {naam: T("Nieuw vak", "New course"), label: "", kleur: vakken.length % PALETTE.length, volgorde: max + 1, checks: {}, hoofdstukken: [], notitie: ""};
+      vakken.push(norm(Object.assign({id}, doc))); render(true);
+      put(vPath(id), doc);
+      setTimeout(() => { const el = document.getElementById("vn-" + id); if(el){ el.focus(); el.select(); } }, 0);
+      return;
+    }
+    if(act === "exp"){
+      store.dump().then(map => {
+        exportText = JSON.stringify({app: "ontrack", versie: 1, gemaakt: new Date().toISOString(), docs: map});
+        render(true);
+        const fallback = () => { const ta = document.getElementById("exp-out"); if(ta){ ta.focus(); ta.select(); } toast(T("Automatisch kopiëren lukte niet: druk nu op Ctrl+C", "Couldn't copy automatically: press Ctrl+C now")); };
+        try{ navigator.clipboard.writeText(exportText).then(() => toast(T("Back-up gekopieerd", "Backup copied")), fallback); }catch(err){ fallback(); }
+      }, () => toast(T("Back-up maken lukte niet", "Couldn't create a backup")));
+      return;
+    }
+    if(act === "imp"){
+      const ta = document.getElementById("imp-in");
+      importBackup(ta ? ta.value : "").then(n => { if(n && ta) ta.value = ""; });
+      return;
+    }
+    if(act === "expfile"){
+      store.dump().then(map => {
+        const text = JSON.stringify({app: "ontrack", versie: 1, gemaakt: new Date().toISOString(), docs: map}, null, 1);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], {type: "application/json"}));
+        a.download = "ontrack-backup-" + iso(new Date()) + ".json";
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        toast(T("Back-up gedownload", "Backup downloaded"));
+      }, () => toast(T("Back-up maken lukte niet", "Couldn't create a backup")));
+      return;
+    }
+    if(act === "impfile"){ const f = document.getElementById("imp-file"); if(f) f.click(); return; }
+
+    const v = vk(b.dataset.id); if(!v) return;
+    const NC = semInfo(activeSem()).nc;
+    if(act === "cnt"){
+      const ci = +b.dataset.ci, n = baseCnt(v, ci) % 4 + 1;          // 1 → 2 → 3 → 4 → 1
+      const aantal = []; for(let q = 0; q < NC; q++) aantal.push(q === ci ? n : baseCnt(v, q));
+      setVak(v, {aantal});
+      toast(semInfo(activeSem()).checks[ci] + ": " + n + "× per week");
+      return;
+    }
+    if(act === "chskip"){
+      const i = +b.dataset.i;
+      const arr = chs(v).map(x => Object.assign({}, x)); if(!arr[i]) return;
+      if(arr[i].skip) delete arr[i].skip; else arr[i].skip = true;
+      setVak(v, {hoofdstukken: arr});
+      toast(arr[i].naam + (arr[i].skip ? T(" telt niet meer mee", " no longer counts") : T(" telt weer mee", " counts again")));
+      return;
+    }
+    if(act === "chnote"){
+      const key = v.id + ":" + b.dataset.i;
+      if(openNotes.has(key)){ if(chNoteTimers[v.id]) saveChNotes(v.id); openNotes.delete(key); render(true); }
+      else { openNotes.add(key); render(true); const ta = document.getElementById("chnt-" + v.id + "-" + b.dataset.i); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+      return;
+    }
+    if(act === "wk" || act === "step"){
+      if(Date.now() < suppressClickUntil) return;
+      setCell(b, false);
+    } else if(act === "rep"){
+      const i = +b.dataset.i, d = +b.dataset.d;
+      const arr = chs(v).map(x => Object.assign({}, x)); const ch = arr[i]; if(!ch) return;
+      const n0 = Math.max(1, ch.herhaald || 0);
+      const a = stepsOf(ch, NC);
+      if(d > 0){ ch.herhaald = n0 + 1; ch.laatstHerhaald = iso(today); a[NC-1] = true; }
+      else if(n0 <= 1){ ch.herhaald = 0; ch.laatstHerhaald = null; a[NC-1] = false; }
+      else ch.herhaald = n0 - 1;
+      ch.klaar = a; delete ch.stap;
+      if(started(a) && !ch.gezienOp) ch.gezienOp = iso(today);
+      if(!started(a)) ch.gezienOp = null;
+      setVak(v, {hoofdstukken: arr});
+    } else if(act === "mkch"){
+      const inp = document.getElementById("cnt-" + v.id);
+      const n = clamp(Math.round(Number(inp && inp.value) || 0), 1, 40);
+      setVak(v, {hoofdstukken: Array.from({length: n}, (_, i) => ({naam: T("H", "Ch") + (i+1), klaar: [], gezienOp: null}))});
+    } else if(act === "addch"){
+      const arr = chs(v).map(x => Object.assign({}, x));
+      arr.push({naam: T("H", "Ch") + (arr.length + 1), klaar: [], gezienOp: null});
+      setVak(v, {hoofdstukken: arr});
+      setTimeout(() => { const el = document.getElementById("chn-" + v.id + "-" + (arr.length-1)); if(el){ el.focus(); el.select(); } }, 0);
+    } else if(act === "delch"){
+      const i = +b.dataset.i, key = "ch:" + v.id + ":" + i, ch = chs(v)[i]; if(!ch) return;
+      if((started(stepsOf(ch, NC)) || (ch.notitie && ch.notitie.trim())) && armed !== key){ armed = key; render(true); return; }
+      openNotes.clear();
+      armed = null;
+      setVak(v, {hoofdstukken: chs(v).filter((_, j) => j !== i).map(x => Object.assign({}, x))});
+    } else if(act === "vcolor"){
+      setVak(v, {kleur: +b.dataset.c});
+    } else if(act === "vmove"){
+      moveVak(v.id, vakken.indexOf(v) + (+b.dataset.d));
+    } else if(act === "vdel"){
+      const key = "vdel:" + v.id;
+      if(armed !== key){ armed = key; render(true); return; }
+      armed = null;
+      vakken = vakken.filter(x => x !== v); render(true);
+      rm(vPath(v.id)).then(() => toast(v.naam + T(" gewist", " deleted")));
+    }
+  });
+
+  document.addEventListener("input", e => {
+    const t = e.target; const kind = t.dataset && t.dataset.inp; if(!kind) return;
+    const v = vk(t.dataset.id); if(!v) return;
+    if(kind === "chname"){
+      const i = +t.dataset.i; const arr = chs(v).map(x => Object.assign({}, x));
+      if(arr[i]){ arr[i].naam = t.value; v.hoofdstukken = arr; }
+    } else if(kind === "chnote"){
+      const i = +t.dataset.i; const arr = chs(v).map(x => Object.assign({}, x));
+      if(!arr[i]) return;
+      arr[i].notitie = t.value; v.hoofdstukken = arr; fitNote(t);
+      const s = document.getElementById("chsaved-" + v.id + "-" + i); if(s) s.textContent = T("Opslaan…", "Saving…");
+      clearTimeout(chNoteTimers[v.id]);
+      chNoteTimers[v.id] = setTimeout(() => saveChNotes(v.id), 600);
+    } else if(kind === "notes"){
+      v.notitie = t.value;
+      const s = document.getElementById("saved-" + v.id); if(s) s.textContent = T("Opslaan…", "Saving…");
+      clearTimeout(noteTimers[v.id]);
+      noteTimers[v.id] = setTimeout(() => saveNotes(v.id), 500);
+    }
+  });
+  // hoofdstuknotitie: minstens 2 regels, groeit mee met de tekst
+  function fitNote(ta){ ta.style.height = "0px"; ta.style.height = Math.max(56, Math.ceil(ta.scrollHeight / 28) * 28) + "px"; }
+  function applyChNoteFields(v){
+    const arr = chs(v).map(x => Object.assign({}, x));
+    document.querySelectorAll('textarea[data-inp="chnote"]').forEach(ta => { if(ta.dataset.id === v.id && arr[+ta.dataset.i]) arr[+ta.dataset.i].notitie = ta.value; });
+    v.hoofdstukken = arr; return arr;
+  }
+  function saveChNotes(id){
+    clearTimeout(chNoteTimers[id]); chNoteTimers[id] = null;
+    const v = vk(id); if(!v) return;
+    const arr = applyChNoteFields(v);
+    const mark = t => document.querySelectorAll('[id^="chsaved-' + id + '-"]').forEach(el => { el.textContent = t; });
+    upd(vPath(id), {hoofdstukken: arr}).then(() => mark(T("Opgeslagen", "Saved")), () => mark(T("Niet opgeslagen", "Not saved")));
+  }
+  function saveNotes(id){
+    clearTimeout(noteTimers[id]); noteTimers[id] = null;
+    const v = vk(id); if(!v) return;
+    const ta = document.getElementById("notes-" + id); if(ta) v.notitie = ta.value;
+    upd(vPath(id), {notitie: v.notitie || ""}).then(() => { const s = document.getElementById("saved-" + id); if(s) s.textContent = T("Opgeslagen", "Saved"); }, () => { const s = document.getElementById("saved-" + id); if(s) s.textContent = T("Niet opgeslagen", "Not saved"); });
+  }
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if(t.id === "sem-select"){ view = "overzicht"; setActive(t.value); return; }
+    const setKey = t.dataset && t.dataset.set;
+    if(setKey){
+      const s = activeSem(); if(!s) return;
+      if(setKey === "naam") setSem({naam: t.value.trim() || "Semester"});
+      else if(setKey === "start"){ if(parseISO(t.value)) setSem({start: t.value}); }
+      else if(setKey === "weken"){ const n = clamp(Math.round(Number(t.value) || 13), 1, 30); setSem({weken: n, vrij: (Array.isArray(s.vrij) ? s.vrij : []).filter(k => k <= n)}); }
+      else if(setKey === "openNa") setSem({openNa: clamp(Math.round(Number(t.value) || 7), 1, 60)});
+      else if(setKey === "check"){ const c = semInfo(s).stored; const i = +t.dataset.i; c[i] = t.value.trim() || (T("Stap ", "Step ") + (i+1)); setSem({checks: c}); }
+      return;
+    }
+    const kind = t.dataset && t.dataset.inp; if(!kind) return;
+    const v = vk(t.dataset.id); if(!v) return;
+    if(kind === "chname"){
+      const arr = chs(v).map(x => Object.assign({}, x)); const i = +t.dataset.i; if(!arr[i]) return;
+      arr[i].naam = t.value.trim() || (T("H", "Ch") + (i+1));
+      v.hoofdstukken = arr; upd(vPath(v.id), {hoofdstukken: arr});
+    } else if(kind === "notes" && noteTimers[v.id]){ saveNotes(v.id); }
+    else if(kind === "chnote" && chNoteTimers[v.id]){ saveChNotes(v.id); }
+    else if(kind === "vname"){ v.naam = t.value.trim() || T("Vak", "Course"); upd(vPath(v.id), {naam: v.naam}); }
+    else if(kind === "vlabel"){ v.label = t.value.trim(); upd(vPath(v.id), {label: v.label}); }
+  });
+  document.addEventListener("keydown", e => {
+    const t = e.target;
+    if(e.key === "Enter" && t.classList && (t.classList.contains("ch-name") || t.dataset.inp === "vname" || t.dataset.inp === "vlabel" || t.dataset.set)) t.blur();
+    if(e.key === "Enter" && t.id && t.id.startsWith("cnt-")){ const b = document.getElementById("mk-" + t.id.slice(4)); if(b) b.click(); }
+  });
+  window.addEventListener("hashchange", () => { const h = (location.hash || "").slice(1); if(h && h !== view && /^(overzicht|instellingen|vak-[A-Za-z0-9_\-]+)$/.test(h)) go(h); });
+
+  /* ---------- data flow ---------- */
+  function pickActive(){
+    const want = config && config.actief && semesters.some(s => s.id === config.actief) ? config.actief : (semesters[0] ? semesters[0].id : null);
+    if(want !== activeId){ activeId = want; subVakken(); }
+  }
+  function subVakken(){
+    if(unsubV){ unsubV(); unsubV = null; }
+    vakken = []; loaded.vak = false;
+    if(!activeId || !store){ render(); return; }
+    const id = activeId;
+    unsubV = store.sub("semesters/" + id + "/vakken", docs => {
+      if(id !== activeId) return;
+      loaded.vak = true;
+      const list = docs.map(norm).sort((a, b) => (a.volgorde || 0) - (b.volgorde || 0));
+      list.forEach(v => {
+        const ta = document.getElementById("notes-" + v.id); if(ta && (noteTimers[v.id] || document.activeElement === ta)) v.notitie = ta.value;
+        const ae = document.activeElement;
+        if(chNoteTimers[v.id] || (ae && ae.dataset && ae.dataset.inp === "chnote" && ae.dataset.id === v.id)) applyChNoteFields(v);
+      });
+      vakken = list; render();
+    }, lost);
+  }
+  function start(s){
+    store = s;
+    store.subDoc("config/app", d => { config = d; loaded.config = true; pickActive(); render(); }, lost);
+    store.sub("semesters", docs => {
+      semesters = docs.map(d => Object.assign({}, d)).sort((a, b) => String(b.start || "").localeCompare(String(a.start || "")));
+      loaded.sems = true; pickActive(); render();
+    }, lost);
+  }
+
+  const h0 = (location.hash || "").slice(1);
+  if(/^(overzicht|instellingen|vak-[A-Za-z0-9_\-]+)$/.test(h0)) view = h0;
+  // Opslag: lokaal op dit toestel. Voor gesynchroniseerde opslag (optie B) volstaat het om hier
+  // een andere store met dezelfde functies (sub, subDoc, list, set, update, del, dump) te geven.
+  start(typeof window.VAKKENMETER_STORE === "function" ? window.VAKKENMETER_STORE() : localStore());
+  applyLang(); render(true);
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();
+</script>
+
+</body></html>
